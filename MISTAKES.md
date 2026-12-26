@@ -14,3 +14,6 @@
   itself. Check an effect at the top and at the bottom of the real screen, in the release app, and measure x and y.
 - **The app had old-style controls on macOS 27.** SwiftPM writes the lowest supported system as the SDK. Prevented in
   `scripts/app.sh`.
+- **A test of the first launch hung for minutes.** The copy had a download mark set by hand, so macOS stopped it and asked
+  the person at the Mac. That path stayed blocked, even for a clean copy. Test the move to Applications with an unmarked
+  copy in a new folder whose path contains `/AppTranslocation/`.

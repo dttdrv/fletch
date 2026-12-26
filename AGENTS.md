@@ -7,7 +7,7 @@ Mac app that replaces the system pointer. Swift 6, SwiftUI inside an AppKit shel
 - `Sources/Fletch`: the app. `Sources/fletch-tool`: checks packs and builds the gallery.
 - `packs/`, `plugins/`: ship inside the app. `community/`: only in the gallery. `gallery/`: generated, except `FEATURED`.
 - Formats: `docs/PACKS.md`, `docs/PLUGINS.md`. Facts and decisions: `docs/PLAN.md`. Past mistakes: `MISTAKES.md`.
-- Workflows: `.agents/skills/add-cursor-pack`, `.agents/skills/check-plugin`.
+- Workflows: `.agents/skills/add-cursor-pack`, `.agents/skills/check-plugin`, `.agents/skills/publish-release`.
 - Progress and next steps, on this Mac only: `lanes/*/STATE.md`.
 
 ## Commands
