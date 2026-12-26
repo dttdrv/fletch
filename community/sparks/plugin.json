@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "sparks",
+  "name": "Sparks",
+  "author": "Fletch",
+  "license": "MIT",
+  "summary": "Dots jump out when you click.",
+  "symbol": "sparkles",
+  "backdrop": { "light": "#FBD3E4", "dark": "#6B2F4E" },
+  "settings": [
+    { "key": "color", "label": "Color", "type": "color", "default": "#FF5FA2" },
+    { "key": "pieces", "label": "Pieces", "type": "number", "default": 12, "min": 5, "max": 30 }
+  ],
+  "click": [
+    { "shape": "circle", "color": "$color", "count": "$pieces", "size": [4, 8], "spread": [28, 64], "to": { "scale": 0.2, "opacity": 0 }, "duration": [0.4, 0.65] }
+  ]
+}

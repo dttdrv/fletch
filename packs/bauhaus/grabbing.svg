@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+<path d="M10.626 20.372L5.426 14.172L2.974 16.228L8.174 22.428Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter"/>
+<path d="M10.25 16L10.25 11.4L7.15 11.4L7.15 16Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter"/>
+<path d="M13.95 16L13.95 10.6L10.85 10.6L10.85 16Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter"/>
+<path d="M17.65 16L17.65 11L14.55 11L14.55 16Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter"/>
+<path d="M21.35 16L21.35 12.2L18.25 12.2L18.25 16Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter"/>
+<path d="M7.15 16.7H21.35A7.1 7.1 0 0 1 7.15 16.7Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="miter"/>
+<path d="M10.626 20.372L5.426 14.172L2.974 16.228L8.174 22.428Z" fill="#FFC20E"/>
+<path d="M10.25 16L10.25 11.4L7.15 11.4L7.15 16Z" fill="#E3342B"/>
+<path d="M13.95 16L13.95 10.6L10.85 10.6L10.85 16Z" fill="#121212"/>
+<path d="M17.65 16L17.65 11L14.55 11L14.55 16Z" fill="#121212"/>
+<path d="M21.35 16L21.35 12.2L18.25 12.2L18.25 16Z" fill="#121212"/>
+<path d="M7.15 16.7H21.35A7.1 7.1 0 0 1 7.15 16.7Z" fill="#1F55C4"/>
+</svg>

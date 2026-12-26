@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "target",
+  "name": "Target",
+  "author": "Fletch",
+  "license": "MIT",
+  "summary": "A ring that pulses on click.",
+  "symbol": "target",
+  "backdrop": { "light": "#D5E7E2", "dark": "#35504C" },
+  "settings": [
+    { "key": "color", "label": "Color", "type": "color", "default": "#FF5A36" },
+    { "key": "size", "label": "Size", "type": "number", "default": 60, "min": 36, "max": 160 }
+  ],
+  "follow": [
+    { "shape": "ring", "color": "$color", "size": "$size", "width": 3 },
+    { "shape": "circle", "color": "$color", "size": "$size", "opacity": 0.14 }
+  ],
+  "click": [
+    { "shape": "ring", "color": "$color", "size": "$size", "width": 4, "from": { "scale": 1 }, "to": { "scale": 1.7, "opacity": 0, "width": 1 }, "duration": 0.45 }
+  ]
+}

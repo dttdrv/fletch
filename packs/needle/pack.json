@@ -1,0 +1,329 @@
+{
+  "format": 1,
+  "id": "needle",
+  "name": "Needle",
+  "summary": "Slim dark lines for precise work.",
+  "category": "minimal",
+  "colors": {
+    "fill": "#16181D",
+    "outline": "#FFFFFF"
+  },
+  "backdrop": {
+    "light": "#C3DB3F",
+    "dark": "#9CAF32"
+  },
+  "shadow": {
+    "y": 0.5,
+    "blur": 1.5,
+    "opacity": 0.25
+  },
+  "author": "Fletch",
+  "license": "CC0-1.0",
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        25,
+        30
+      ],
+      "hotspot": [
+        12.25,
+        15
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        30,
+        25
+      ],
+      "hotspot": [
+        15,
+        12.25
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        24,
+        29
+      ],
+      "hotspot": [
+        8.5,
+        2
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        26,
+        29
+      ],
+      "hotspot": [
+        13,
+        15
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        26,
+        29
+      ],
+      "hotspot": [
+        13,
+        15
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg",
+        "busy-09.svg",
+        "busy-10.svg",
+        "busy-11.svg",
+        "busy-12.svg",
+        "busy-13.svg",
+        "busy-14.svg",
+        "busy-15.svg",
+        "busy-16.svg",
+        "busy-17.svg",
+        "busy-18.svg",
+        "busy-19.svg",
+        "busy-20.svg",
+        "busy-21.svg",
+        "busy-22.svg",
+        "busy-23.svg",
+        "busy-24.svg"
+      ],
+      "frameDuration": 0.05,
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg",
+        "wait-09.svg",
+        "wait-10.svg",
+        "wait-11.svg",
+        "wait-12.svg",
+        "wait-13.svg",
+        "wait-14.svg",
+        "wait-15.svg",
+        "wait-16.svg",
+        "wait-17.svg",
+        "wait-18.svg",
+        "wait-19.svg",
+        "wait-20.svg",
+        "wait-21.svg",
+        "wait-22.svg",
+        "wait-23.svg",
+        "wait-24.svg"
+      ],
+      "frameDuration": 0.05,
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        17,
+        17
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        5,
+        4
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        28,
+        28
+      ],
+      "hotspot": [
+        14,
+        14
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        11.5,
+        11.5
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        11.5,
+        11.5
+      ]
+    }
+  }
+}

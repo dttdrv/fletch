@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "comet",
+  "name": "Comet",
+  "author": "Fletch",
+  "license": "MIT",
+  "summary": "A short, bright tail.",
+  "symbol": "sparkle",
+  "backdrop": { "light": "#DDD6F7", "dark": "#3A2C6B" },
+  "settings": [
+    { "key": "color", "label": "Color", "type": "color", "default": "#A65CF0" },
+    { "key": "width", "label": "Thickness", "type": "number", "default": 20, "min": 8, "max": 40 },
+    { "key": "length", "label": "Length", "type": "number", "default": 0.16, "min": 0.08, "max": 0.5 }
+  ],
+  "follow": [
+    { "shape": "trail", "color": "$color", "width": "$width", "length": "$length" }
+  ]
+}

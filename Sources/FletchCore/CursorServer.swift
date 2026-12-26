@@ -1,0 +1,149 @@
+import AppKit
+import CursorSPI
+
+/// Swaps the system cursors. Changes last until logout, also after Fletch quits.
+@MainActor
+public enum CursorServer {
+    struct Shape: Equatable, Sendable {
+        var size: CGSize
+        var hotspot: CGPoint
+        var frameCount: Int
+        var frameDuration: Double
+
+        init(size: CGSize, hotspot: CGPoint, frameCount: Int, frameDuration: Double) {
+            self.size = size
+            self.hotspot = hotspot
+            self.frameCount = frameCount
+            self.frameDuration = frameDuration
+        }
+
+        init(_ art: CursorArt) {
+            self.init(size: art.size, hotspot: art.hotspot, frameCount: art.frames.count, frameDuration: art.frameDuration)
+        }
+
+        static func == (a: Shape, b: Shape) -> Bool {
+            // the window server stores these as 32-bit floats
+            func near(_ x: Double, _ y: Double) -> Bool { abs(x - y) < 0.01 }
+            return near(a.size.width, b.size.width) && near(a.size.height, b.size.height)
+                && near(a.hotspot.x, b.hotspot.x) && near(a.hotspot.y, b.hotspot.y) && a.frameCount == b.frameCount
+        }
+    }
+
+    struct Registration: Sendable {
+        var shape: Shape
+        var images: [CGImage]
+    }
+
+    /// A pack drawn and ready to hand to macOS.
+    public struct Prepared: Sendable {
+        fileprivate var cursors: [(name: String, registration: Registration)] = []
+    }
+
+    /// Pixels per point that stay sharp on a Retina display when macOS enlarges the pointer.
+    public nonisolated static func density(pointerSize: Double) -> Double { pointerSize > 2 ? 8 : 4 }
+
+    /// Draws every cursor sharp enough for `pointerSize`. This is the slow part, so keep it off the main thread.
+    public nonisolated static func prepare(_ pack: Pack, pointerSize: Double) throws -> Prepared {
+        let densities = [1, 2, density(pointerSize: pointerSize)]
+        var prepared = Prepared()
+        for role in pack.manifest.cursors.keys {
+            guard let art = try pack.art(for: role) else { continue }
+            let registration = Registration(shape: Shape(art), images: try densities.map { try art.strip(scale: $0) })
+            prepared.cursors += role.systemNames.map { ($0, registration) }
+        }
+        return prepared
+    }
+
+    public static func apply(_ prepared: Prepared) throws {
+        try saveOriginals()
+        // start from the originals so nothing from the previous pack stays behind
+        try restore()
+        for (name, registration) in prepared.cursors { try register(registration, as: name) }
+
+        // macOS can report success and still ignore a cursor
+        for (name, registration) in prepared.cursors {
+            guard let current = read(name), current.shape == registration.shape else {
+                try restore()
+                throw FletchError("This version of macOS did not accept the new cursor. Your original cursors are back.")
+            }
+        }
+    }
+
+    public static func restore() throws {
+        CoreCursorUnregisterAll(CGSMainConnectionID())
+        for name in permanentNames {
+            if let original = read(savedName(name)) { try register(original, as: name) }
+        }
+    }
+
+    /// False when macOS has put its own arrow back, for example after the pointer colour was changed.
+    public static func isApplied(_ pack: Pack) throws -> Bool {
+        guard let name = CursorRole.arrow.systemNames.last, let current = read(name), let art = try pack.art(for: .arrow) else { return false }
+        return current.shape == Shape(art)
+    }
+
+    /// The Mac's own cursor, also while a pack is in use. Only the arrow and text cursors can be read back then.
+    public static func systemArt(for role: CursorRole) -> CursorArt? {
+        guard role.isPermanent, let name = role.systemNames.last, let cursor = read(savedName(name)) ?? read(name),
+              cursor.shape.frameCount == 1, let image = cursor.images.max(by: { $0.width < $1.width }),
+              let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return nil }
+        return CursorArt(frames: [data], frameDuration: 0, size: cursor.shape.size, hotspot: cursor.shape.hotspot, shadow: nil)
+    }
+
+    // MARK: - originals
+
+    private static var permanentNames: [String] {
+        CursorRole.allCases.filter(\.isPermanent).flatMap(\.systemNames)
+    }
+
+    private static func savedName(_ name: String) -> String { "dev.fletch.original." + name }
+
+    /// The copies live in the window server under our own names. They disappear at logout, exactly when macOS
+    /// resets the cursors, so they can never be out of date.
+    private static func saveOriginals() throws {
+        for name in permanentNames where read(savedName(name)) == nil {
+            guard let original = read(name) else { continue }
+            try register(original.limitedToMaximumFrames(), as: savedName(name))
+        }
+    }
+
+    // MARK: - private calls
+
+    private static func register(_ cursor: Registration, as name: String) throws {
+        var seed: Int32 = 0
+        let error = CGSRegisterCursorWithImages(
+            CGSMainConnectionID(), name, true, true, cursor.shape.size, cursor.shape.hotspot,
+            cursor.shape.frameCount, cursor.shape.frameDuration, cursor.images as CFArray, &seed)
+        guard error == .success else { throw FletchError("macOS refused the cursor (error \(error.rawValue)).") }
+    }
+
+    static func read(_ name: String) -> Registration? {
+        var size = CGSize.zero, hotspot = CGPoint.zero, frameCount = 0, frameDuration: CGFloat = 0
+        var images: CFArray?
+        let error = CGSCopyRegisteredCursorImages(CGSMainConnectionID(), name, &size, &hotspot, &frameCount, &frameDuration, &images)
+        guard error == .success, let images = images as? [CGImage], !images.isEmpty else { return nil }
+        return Registration(shape: Shape(size: size, hotspot: hotspot, frameCount: frameCount, frameDuration: frameDuration), images: images)
+    }
+}
+
+extension CursorServer.Registration {
+    /// The macOS wait cursor has 30 frames, more than an app may register. Keeps the speed and drops a few frames.
+    func limitedToMaximumFrames() throws -> Self {
+        let frameCount = shape.frameCount
+        guard frameCount > Pack.maximumFrames else { return self }
+        var copy = self
+        copy.shape.frameCount = Pack.maximumFrames
+        copy.shape.frameDuration = shape.frameDuration * Double(frameCount) / Double(Pack.maximumFrames)
+        copy.images = try images.map { image in
+            let height = image.height / frameCount
+            let context = try CGContext.bitmap(width: image.width, height: height * copy.shape.frameCount, space: image.colorSpace)
+            for index in 0..<copy.shape.frameCount {
+                let source = CGRect(x: 0, y: index * frameCount / copy.shape.frameCount * height, width: image.width, height: height)
+                guard let frame = image.cropping(to: source) else { continue }
+                context.draw(frame, in: CGRect(x: 0, y: height * (copy.shape.frameCount - 1 - index), width: image.width, height: height))
+            }
+            return try context.finished()
+        }
+        return copy
+    }
+}

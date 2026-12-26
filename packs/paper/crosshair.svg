@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
+<path d="M14.7 12.2L15 12.2L15 4L13.9 4Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M15 12.2L15.3 12.2L16.1 4L15 4Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17.8 14.7L17.8 15L26 15L26 13.9Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17.8 15L17.8 15.3L26 16.1L26 15Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M15.3 17.8L15 17.8L15 26L16.1 26Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M15 17.8L14.7 17.8L13.9 26L15 26Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M12.2 15.3L12.2 15L4 15L4 16.1Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M12.2 15L12.2 14.7L4 13.9L4 15Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M14.7 12.2L15 12.2L15 4L13.9 4Z" fill="#EAF0F6" stroke="#EAF0F6" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M15 12.2L15.3 12.2L16.1 4L15 4Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17.8 14.7L17.8 15L26 15L26 13.9Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17.8 15L17.8 15.3L26 16.1L26 15Z" fill="#B3C4D6" stroke="#B3C4D6" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M15.3 17.8L15 17.8L15 26L16.1 26Z" fill="#B3C4D6" stroke="#B3C4D6" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M15 17.8L14.7 17.8L13.9 26L15 26Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M12.2 15.3L12.2 15L4 15L4 16.1Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M12.2 15L12.2 14.7L4 13.9L4 15Z" fill="#C9D6E3" stroke="#C9D6E3" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M13.8 15a1.2 1.2 0 1 1 2.4 0a1.2 1.2 0 1 1 -2.4 0Z" fill="#FFFFFF"/>
+<path d="M14.2 15a0.8 0.8 0 1 1 1.6 0a0.8 0.8 0 1 1 -1.6 0Z" fill="#F2593F"/>
+</svg>

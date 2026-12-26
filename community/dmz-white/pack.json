@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "id": "dmz-white",
+  "name": "DMZ White",
+  "author": "Jakub Steiner, Novell",
+  "license": "CC-BY-SA-3.0",
+  "source": "https://salsa.debian.org/gnome-team/dmz-cursor-theme",
+  "category": "classic",
+  "summary": "The white arrow many Linux desktops started with.",
+  "backdrop": {
+    "light": "#4C6FA8",
+    "dark": "#3D5986"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        18,
+        25
+      ],
+      "hotspot": [
+        4.03,
+        5.27
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        13,
+        22
+      ],
+      "hotspot": [
+        6.5,
+        11.0
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        8.16,
+        5.34
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        10.93,
+        6.39
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        22,
+        19
+      ],
+      "hotspot": [
+        11.92,
+        8.03
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        25,
+        27
+      ],
+      "hotspot": [
+        4.03,
+        5.08
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        25,
+        27
+      ],
+      "hotspot": [
+        4.03,
+        5.05
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        23,
+        23
+      ],
+      "hotspot": [
+        11.5,
+        11.5
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        19,
+        25
+      ],
+      "hotspot": [
+        9.94,
+        21.2
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        26,
+        21
+      ],
+      "hotspot": [
+        13.0,
+        10.5
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        21,
+        26
+      ],
+      "hotspot": [
+        10.5,
+        13.0
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        21,
+        21
+      ],
+      "hotspot": [
+        10.5,
+        10.5
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        21,
+        21
+      ],
+      "hotspot": [
+        10.5,
+        10.5
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        20,
+        20
+      ],
+      "hotspot": [
+        10.0,
+        10.0
+      ]
+    }
+  }
+}

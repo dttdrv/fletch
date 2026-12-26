@@ -1,0 +1,241 @@
+{
+  "format": 1,
+  "id": "phinger-light",
+  "name": "Phinger Light",
+  "author": "Philipp Schaffrath",
+  "license": "CC-BY-SA-4.0",
+  "source": "https://github.com/phisch/phinger-cursors",
+  "category": "minimal",
+  "summary": "Sharp white shapes with a soft dark edge.",
+  "backdrop": {
+    "light": "#3A4A63",
+    "dark": "#2E3B4F"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        18,
+        25
+      ],
+      "hotspot": [
+        3.71,
+        3.63
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        13,
+        24
+      ],
+      "hotspot": [
+        6.5,
+        12.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        24,
+        13
+      ],
+      "hotspot": [
+        12.0,
+        6.5
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        11.37,
+        3.44
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        14.44,
+        16.33
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.05,
+        11.57
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        13.5,
+        13.5
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        3.8,
+        3.8
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        3.8,
+        3.8
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        30,
+        29
+      ],
+      "hotspot": [
+        3.67,
+        3.55
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        3.8,
+        3.8
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        30,
+        19
+      ],
+      "hotspot": [
+        15.0,
+        9.5
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        19,
+        30
+      ],
+      "hotspot": [
+        9.5,
+        15.0
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15.0,
+        15.0
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        21,
+        21
+      ],
+      "hotspot": [
+        10.5,
+        10.5
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        11.86,
+        11.86
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        11.86,
+        11.86
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "ripple",
+  "name": "Ripple",
+  "author": "Fletch",
+  "license": "MIT",
+  "summary": "A ring where you click.",
+  "symbol": "circle.circle",
+  "backdrop": { "light": "#FFD9E1", "dark": "#CF9CA8" },
+  "settings": [
+    { "key": "color", "label": "Color", "type": "color", "default": "#2F7DF6" },
+    { "key": "size", "label": "Size", "type": "number", "default": 56, "min": 24, "max": 200 }
+  ],
+  "click": [
+    { "shape": "ring", "color": "$color", "size": "$size", "width": 5, "from": { "scale": 0.15 }, "to": { "scale": 1, "opacity": 0, "width": 1 }, "duration": 0.5 },
+    { "shape": "ring", "button": "right", "color": "$color", "size": "$size", "width": 5, "from": { "scale": 0.15 }, "to": { "scale": 1, "opacity": 0, "width": 1 }, "duration": 0.5, "delay": 0.12 }
+  ]
+}

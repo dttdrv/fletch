@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34">
+<path d="M17 17L24.61 7.083L29.269 15.385Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L29.269 15.385L22.157 20.957Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L26.917 24.61L18.615 29.269Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L18.615 29.269L13.043 22.157Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L9.39 26.917L4.731 18.615Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L4.731 18.615L11.843 13.043Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L7.083 9.39L15.385 4.731Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L15.385 4.731L20.957 11.843Z" fill="#22344A" stroke="#22344A" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M17 17L24.61 7.083L29.269 15.385Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L29.269 15.385L22.157 20.957Z" fill="#B3C4D6" stroke="#B3C4D6" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L26.917 24.61L18.615 29.269Z" fill="#F2593F" stroke="#F2593F" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L18.615 29.269L13.043 22.157Z" fill="#C93A24" stroke="#C93A24" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L9.39 26.917L4.731 18.615Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L4.731 18.615L11.843 13.043Z" fill="#B3C4D6" stroke="#B3C4D6" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L7.083 9.39L15.385 4.731Z" fill="#F2593F" stroke="#F2593F" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M17 17L15.385 4.731L20.957 11.843Z" fill="#C93A24" stroke="#C93A24" stroke-width="0.12" stroke-linejoin="round"/>
+<path d="M15.375 17a1.625 1.625 0 1 1 3.25 0a1.625 1.625 0 1 1 -3.25 0Z" fill="#22344A"/>
+</svg>

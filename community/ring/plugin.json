@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "ring",
+  "name": "Ring",
+  "author": "Fletch",
+  "license": "MIT",
+  "summary": "A thin circle around the pointer.",
+  "symbol": "circle",
+  "backdrop": { "light": "#D6EEF2", "dark": "#6FA9B5" },
+  "settings": [
+    { "key": "color", "label": "Color", "type": "color", "default": "#101114" },
+    { "key": "size", "label": "Size", "type": "number", "default": 44, "min": 24, "max": 140 },
+    { "key": "width", "label": "Thickness", "type": "number", "default": 3, "min": 1, "max": 10 }
+  ],
+  "follow": [
+    { "shape": "ring", "color": "$color", "size": "$size", "width": "$width", "pressed": { "scale": 0.75 } }
+  ]
+}
