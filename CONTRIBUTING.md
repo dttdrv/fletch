@@ -2,10 +2,10 @@
 
 ## Add a pack
 
-1. Copy `packs/ink` to `community/your-pack` and draw over it. Only the arrow is required. [docs/PACKS.md](docs/PACKS.md)
-   explains every field.
-2. Converting someone else's theme? Its license must allow changed copies. Add the link in `source` and the full license in
-   `LICENSE.txt`. No characters, logos or brand names that belong to someone else.
+1. Copy `packs/ink` to `community/your-pack` and replace the images. A pack needs all 23 cursors to be added to the gallery.
+   The fields are described in [docs/PACKS.md](docs/PACKS.md).
+2. If you're converting someone else's theme, its license must allow modified copies. Put a link to it in `source` and the full
+   license in `LICENSE.txt`. Please don't submit characters, logos or brands you don't have the rights to.
 3. Check it and try it on your own pointer:
 
    ```bash
@@ -16,11 +16,10 @@
    ```
 
 4. Run `scripts/gallery.sh`.
-5. Open a pull request with a picture of it.
+5. Open a pull request with a screenshot.
 
-Once it is merged, it shows up in everyone's Fletch. No new release is needed.
+Merged packs show up in the app without a new release.
 
 ## Change the app
 
-Open an issue first. Fletch stays small on purpose: one window, almost no settings, nothing in the background. Facts about macOS
-and past decisions are in [docs/PLAN.md](docs/PLAN.md).
+Please open an issue first so we can discuss it. Notes on macOS and past decisions are in [docs/PLAN.md](docs/PLAN.md).

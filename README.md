@@ -1,76 +1,51 @@
+<p align="center"><img src="design/icon.svg" width="128" alt="Fletch icon"></p>
 <h1 align="center">Fletch</h1>
-<p align="center">New cursors for your Mac. Point at one to try it. Click to keep it.</p>
+<p align="center">A Mac app for changing your cursor. Free and open source, for macOS 15 and later.</p>
 
 <p align="center">
-  <a href="https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/film.avif"><img src="docs/film.jpg" width="838" alt="A black Mac arrow turns into jelly, a paper plane, pixels, a cat, neon, a watermelon and a banana. Someone types pizza and it is a slice of pizza. Then more than 200 cursors around the words 200+ cursors."></picture></a>
+  <a href="https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/film.avif"><img src="docs/film.jpg" width="838" alt="Clip from the Fletch video showing different cursors"></picture></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4"><b>Watch the film with sound</b></a> (32 seconds)<br>
-  <sub>Music: "Office Plants" by 1000 Handz (1000Handz.com), CC BY 4.0, edited. https://creativecommons.org/licenses/by/4.0/</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/dttdrv/fletch/releases/latest/download/Fletch.zip"><b>Download for Mac</b></a><br>
-  Free and open source. macOS 15 or newer.
-</p>
-
-- **The whole Mac changes**, in every app. No permissions to grant.
-- **Nothing keeps running.** Close the window and Fletch is gone. The cursor stays, also after a restart.
-- **More than 200 packs in one window.** One click and it is on your pointer. Many come in any color.
-- **Every pack is complete.** Links, text, dragging, resizing, waiting: all 23 cursors match.
-- **One field finds it.** Type “pizza”, “spooky” or “pink”. Pink shows every pack that can be pink.
-- **Paste a picture or a link** and it is your cursor. Fletch removes the background.
-- **Bring your own.** Drop Windows cursors (`.cur`, `.ani`, a theme folder or its ZIP) or a Mousecape `.cape`.
+Fletch has 207 cursor packs, and you can make your own from any picture. The cursor works in every app and stays on after you quit Fletch or restart your Mac.
 
 ## Install
 
-**With Terminal.** Paste this. Fletch opens and a new cursor is on. Run the same line to update.
+Paste this into Terminal. Run it again to update.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dttdrv/fletch/main/install.sh | sh
 ```
 
-You can [read the script](install.sh) first.
+You can also download [Fletch.zip](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.zip). Fletch isn't notarized by Apple, so macOS will block it the first time you open it. To allow it, go to System Settings > Privacy & Security and click Open Anyway.
 
-**Without Terminal.** Fletch is not signed with a paid Apple certificate, so macOS stops it once:
+## How to use it
 
-1. [Download Fletch](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.zip) and open it. macOS says it cannot check the app. Close that message.
-2. Go to System Settings, Privacy & Security, and click Open Anyway.
+Hover over a cursor to try it and click it to use it. You can search by name or color, and 70 of the packs can be recolored.
 
-Fletch puts itself in your Applications folder.
+To make a cursor from a picture, paste it or drop it on the window. A link to a picture works too. Fletch can also import Windows cursors (`.cur`, `.ani`, or a theme as a folder or ZIP) and Mousecape capes.
 
-## Go back
-
-Click **macOS**, the first one in the list. To remove Fletch, do that, then move the app and
-`~/Library/Application Support/Fletch` to the Trash.
+Click macOS in the list to get the normal cursor back. To uninstall Fletch, do that first, then delete the app and `~/Library/Application Support/Fletch`.
 
 ## Good to know
 
-- **Restarts.** macOS drops custom cursors when you log out. Fletch opens for half a minute at login, without a window, puts
-  yours back and quits. To stop that, turn Fletch off in System Settings, Login Items.
-- **Pointer colors.** If you changed the pointer colors in System Settings, macOS can show its own pointer instead. Click
-  Reset Colors there.
-- **macOS updates.** Apple has no public way to change the system pointer, so Fletch uses a private one, and an update can
-  break it. If macOS refuses a cursor, Fletch puts the originals back and tells you.
-- **Internet.** Fletch reads its list of packs from this repository and downloads the ones you try. A link you paste is opened too. It sends nothing else.
-- **Own pointers.** Some apps and games draw their own. Fletch cannot change those.
-- After you go back to macOS, the spinning wait cursor has 24 steps instead of 30 until you log out.
+- macOS removes custom cursors when you log out. Fletch opens in the background when you log in, puts yours back and quits after about 30 seconds. You can turn this off in System Settings under Login Items.
+- If you changed the pointer color in System Settings, macOS may show its own pointer instead. Reset Colors in the same place fixes that.
+- Apple has no public API for changing the system cursor, so Fletch uses a private one. A macOS update could break it.
+- Some apps and games draw their own cursor, and Fletch can't change those.
+- Fletch goes online to get packs from this repository and to open links you paste. It doesn't collect any data.
 
-## Add a pack
+## Build from source
 
-Packs are SVG files and a short JSON file. See [CONTRIBUTING.md](CONTRIBUTING.md). To ask for one, [open an
-issue](https://github.com/dttdrv/fletch/issues/new/choose).
-
-## Build it
-
-You need Apple's command line tools (`xcode-select --install`), not Xcode.
+You need Apple's command line tools (`xcode-select --install`).
 
 ```bash
 scripts/app.sh debug && open dist/Fletch.app
 ```
 
+To add a pack, see [CONTRIBUTING.md](CONTRIBUTING.md). To request one, [open an issue](https://github.com/dttdrv/fletch/issues/new/choose).
+
 ## License
 
-The app is [MIT](LICENSE). The packs in `packs/` are CC0. Every pack in `community/` keeps the license of its artist, in its
-own folder.
+The app is [MIT](LICENSE) and the packs in `packs/` are CC0. Packs in `community/` keep their original licenses, which are included in each folder.
+
+Music in the [video](https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4): "Office Plants" by 1000 Handz (1000Handz.com), CC BY 4.0, edited. https://creativecommons.org/licenses/by/4.0/
