@@ -10,13 +10,15 @@ Fletch has 207 cursor packs, and you can make your own from any picture. The cur
 
 ## Install
 
-Paste this into Terminal. Run it again to update.
+Download [Fletch.dmg](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.dmg), open it and double-click Fletch. It copies itself to your Applications folder.
+
+Fletch isn't notarized by Apple, so macOS will block it the first time. To allow it, go to System Settings > Privacy & Security, click Open Anyway, and open it again.
+
+Or install it from Terminal, which skips that step. Run the same command to update.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dttdrv/fletch/main/install.sh | sh
 ```
-
-You can also download [Fletch.zip](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.zip). Fletch isn't notarized by Apple, so macOS will block it the first time you open it. To allow it, go to System Settings > Privacy & Security and click Open Anyway.
 
 ## How to use it
 

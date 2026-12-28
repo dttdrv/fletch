@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds dist/Fletch.app, and dist/Fletch.zip for a release. Pass "debug" for a debug build of this Mac's architecture only.
+# Builds dist/Fletch.app, and Fletch.zip and Fletch.dmg for a release. Pass "debug" for a debug build of this Mac's architecture only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
@@ -32,5 +32,14 @@ mv "$binary.new" "$binary"
 # "-" signs for this Mac only. Set SIGN_IDENTITY to an Apple developer certificate for a normal first launch elsewhere.
 codesign --force --sign "${SIGN_IDENTITY:--}" ${SIGN_IDENTITY:+--options runtime --timestamp} "$app"
 codesign --verify --strict "$app"
-[[ "${1:-}" == debug ]] || ditto -c -k --keepParent "$app" dist/Fletch.zip
+if [[ "${1:-}" != debug ]]; then
+  ditto -c -k --keepParent "$app" dist/Fletch.zip
+  # the window of the disk image: its size, the icon's place and the background are in DS_Store
+  disk=$(mktemp -d)
+  cp -R "$app" "$disk/"
+  cp scripts/disk/DS_Store "$disk/.DS_Store"
+  cp scripts/disk/background.tiff "$disk/.background.tiff"
+  hdiutil create -quiet -ov -volname Fletch -srcfolder "$disk" -fs HFS+ -format UDZO dist/Fletch.dmg
+  rm -r "$disk"
+fi
 echo "$app $version"

@@ -19,9 +19,9 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var isQuitting = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if Installation.moveToApplications() { return }
         NSApp.mainMenu = makeMainMenu()
-        if Installation.isInApplications { model.setUp() }
+        model.start()
+        if Installation.hasJustInstalled { Task { await Installation.ejectDiskImage() } }
 
         let event = NSAppleEventManager.shared().currentAppleEvent
         let openedAtLogin = event?.eventID == kAEOpenApplication

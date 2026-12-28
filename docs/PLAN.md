@@ -58,7 +58,8 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 | Shades move in OKLCH and keep their place between black and white | In HSB, yellow turned muddy and black became a blob | |
 | `color` names the main body of the arrow, never an accent. A pack where most cursors do not change has no `color` | “Pink” has to be pink | |
 | Drawing goes through Apple's Image Playground sheet | macOS 27 deprecates drawing without it (`ImageCreator`) | |
-| The pack in use has a card with all its cursors | The owner wants the full show | |
+| The list fills the window, colors open from a dot in the search bar | The card with all cursors of a pack took too much space | A card on top (0.3.0) |
+| Opened from a disk image, Fletch copies itself to Applications and goes on from there | Nobody has to drag anything | A drag-to-Applications window |
 | A color belongs to a pack on this Mac, it is not a new pack | One pack stays one tile | |
 | Paws is the first pack and the one that is on after installing | It is plain to see that something changed, and the tail moves. Ink looked like the Mac's own arrow | |
 | Closing the window quits. No menu bar icon | The cursor does not need the app | Something that has to run all the time |

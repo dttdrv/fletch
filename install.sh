@@ -24,9 +24,18 @@ main() {
   ditto -xk "$work/Fletch.zip" "$work"
   codesign --verify --strict "$work/Fletch.app"
 
-  pkill -f "^$app/Contents/MacOS/Fletch" && sleep 1 || true
-  rm -rf "$app"
-  mv "$work/Fletch.app" "$app"
+  # an app that is replaced while it runs disappears without a word. A signal, because macOS asks for permission before a script may tell an app to quit
+  running="^$app/Contents/MacOS/Fletch"
+  pkill -f "$running" || true
+  tries=0
+  while pgrep -qf "$running"; do
+    tries=$((tries + 1))
+    [ "$tries" -le 50 ] || { echo "Quit Fletch and run this again." >&2; exit 1; }
+    sleep 0.2
+  done
+  mkdir "$work/old"
+  [ ! -e "$app" ] || mv "$app" "$work/old/"
+  mv "$work/Fletch.app" "$app" || { [ ! -e "$work/old/Fletch.app" ] || mv "$work/old/Fletch.app" "$app"; exit 1; }
   open "$app"
   echo "Done. Your new cursor is on. Open Fletch again whenever you want another one."
 }

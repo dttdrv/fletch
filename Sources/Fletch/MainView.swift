@@ -5,25 +5,44 @@ import UniformTypeIdentifiers
 struct MainView: View {
     @Bindable var model: AppModel
     @State private var isDropTarget = false
+    @State private var showsWelcome: Bool
+
+    init(model: AppModel) {
+        self.model = model
+        _showsWelcome = State(initialValue: model.stage != .ready)
+    }
 
     var body: some View {
         CursorsView(model: model)
         .frame(minWidth: 640, minHeight: 540)
+        .disabled(model.stage != .ready)
+        .overlay { if showsWelcome { Welcome(model: model) { showsWelcome = false } } }
+        .navigationTitle(showsWelcome ? "" : "Fletch")
+        .navigationSubtitle(showsWelcome ? "" : model.activeChoice.name)
         .toolbar {
-            ToolbarItem {
+            if !showsWelcome { ToolbarItem {
                 Button("Settings", systemImage: "gearshape") { model.showsSettings.toggle() }
+                    .symbolEffect(.rotate, value: model.showsSettings)
                     .help("Settings")
                     .popover(isPresented: $model.showsSettings, arrowEdge: .bottom) { SettingsView(model: model) }
-            }
+            } }
         }
         .dropDestination(for: URL.self) { urls, _ in
             model.add(urls)
             return !urls.isEmpty
         } isTargeted: { isDropTarget = $0 }
         .overlay {
-            if isDropTarget {
-                RoundedRectangle(cornerRadius: 10).strokeBorder(.tint, lineWidth: 4).ignoresSafeArea().allowsHitTesting(false)
+            ZStack {
+                if isDropTarget {
+                    Rectangle().fill(.background.opacity(0.7)).ignoresSafeArea().transition(.opacity)
+                    RoundedRectangle(cornerRadius: 20).strokeBorder(.tint, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [10, 10]))
+                        .overlay { Label("Drop to add", systemImage: "cursorarrow.rays").font(.title2.weight(.semibold)) }
+                        .padding(16)
+                        .transition(.scale(1.04).combined(with: .opacity))
+                }
             }
+            .allowsHitTesting(false)
+            .animation(Motion.settle, value: isDropTarget)
         }
         .sheet(item: $model.picture) { PictureSheet(model: model, draft: $0) }
         .alert("That did not work", isPresented: Binding { model.problem != nil } set: { if !$0 { model.problem = nil } }) {

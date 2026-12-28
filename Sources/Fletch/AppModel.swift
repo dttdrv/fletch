@@ -16,8 +16,11 @@ final class AppModel {
     static let galleryURL = UserDefaults.standard.string(forKey: "galleryURL").flatMap(URL.init(string:))
         ?? URL(string: "https://raw.githubusercontent.com/dttdrv/fletch/main/gallery")!
 
+    enum Stage { case installing, welcome, ready }
+
     private struct ChosenSize: Codable { var size: Double, settingsSize: Double }
 
+    var stage = Stage.ready
     var problem: String?
     var picture: PictureDraft?
     var showsSettings = false
@@ -79,6 +82,7 @@ final class AppModel {
 
     /// Every pack there is to choose from. One keeps its place when it is downloaded.
     var shelves: [Shelf] {
+        let packs = packs.filter { $0.id == activePackID || !isOutdated($0) }
         let installed = Dictionary(uniqueKeysWithValues: packs.map { ($0.id, $0) })
         let bundled = packs.filter { !canRemove($0.folder) }
         let listed = Set(bundled.map(\.id) + online.map(\.id))
@@ -87,8 +91,7 @@ final class AppModel {
 
         let catalog = bundled.map { (category: $0.manifest.category, choice: Choice.installed($0)) }
             + (gallery.filter { $0.isFeatured == true } + gallery.filter { $0.isFeatured != true })
-                .map { (category: $0.category, choice: installed[$0.id].map(Choice.installed) ?? .online($0)) }
-            // a pack can leave the gallery
+                .map { (category: $0.category, choice: installed[$0.id].map(Choice.installed) ?? .online(painted($0))) }
             + added.map { (category: $0.manifest.category, choice: .installed($0)) }
         let own = catalog.filter { !Shelf.categories.contains($0.category ?? "") }.map(\.choice)
         var shelves = Shelf.categories.map { category in Shelf(id: category, choices: catalog.filter { $0.category == category }.map(\.choice)) }
@@ -97,6 +100,20 @@ final class AppModel {
         return shelves.filter { !$0.choices.isEmpty }
     }
 
+    /// The gallery has changed or dropped this pack since it was downloaded. What someone made or added has no checksum here.
+    private func isOutdated(_ pack: Pack) -> Bool {
+        guard let checksum = checksums[pack.id], canRemove(pack.folder), !online.isEmpty else { return false }
+        return !online.contains { $0.id == pack.id && $0.sha256 == checksum }
+    }
+
+    /// Someone may have given the older copy a color.
+    private func painted(_ item: Gallery.Item) -> Gallery.Item {
+        var item = item
+        if item.color != nil { item.paint = colors[item.id] }
+        return item
+    }
+
+    var count: Int { Set(shelves.flatMap(\.choices).map(\.id)).count - 1 }
     var activePack: Pack? { packs.first { $0.id == activePackID } }
     var activeChoice: Choice { activePack.map(Choice.installed) ?? .system }
 
@@ -115,9 +132,13 @@ final class AppModel {
             setActive(nil)
         case .installed(let pack):
             use(pack)
-            // the older copy does until the newer one is here
-            if let newer = online.first(where: { $0.id == pack.id && checksums[pack.id] != nil && checksums[pack.id] != $0.sha256 }) { downloadAndUse(newer) }
+            updateActivePack()
         case .online(let item):
+            // the older copy does until the newer one is here
+            if var older = packs.first(where: { $0.id == item.id }) {
+                if older.manifest.color != nil { older.color = item.paint }
+                use(older)
+            }
             downloadAndUse(item)
         }
     }
@@ -206,10 +227,10 @@ final class AppModel {
             // after a cancel it says what is downloading next
             defer { if !Task.isCancelled { busy = nil } }
             do {
-                let package = try await Gallery.package(for: item, from: Self.galleryURL)
+                let (package, checksum) = try await download(item)
                 try Task.checkCancellation()
                 try await install(package)
-                checksums[item.id] = item.sha256
+                checksums[item.id] = checksum
                 if let paint = item.paint { colors[item.id] = paint }
                 defaults.store(colors, "packColors")
                 defaults.store(checksums, "checksums")
@@ -221,6 +242,25 @@ final class AppModel {
                 if !Task.isCancelled, !packs.contains(where: { $0.id == item.id }) { problem = error.localizedDescription }
             }
         }
+    }
+
+    /// The gallery can change while the window is open, so a pack that does not arrive is looked up again.
+    private func download(_ item: Gallery.Item) async throws -> (Package, checksum: String) {
+        do {
+            return (try await Gallery.package(for: item, from: Self.galleryURL), item.sha256)
+        } catch {
+            try Task.checkCancellation()
+            await fetchGallery()
+            guard let current = online.first(where: { $0.id == item.id }) else { throw FletchError("“\(item.name)” is no longer in the gallery.") }
+            guard current.sha256 != item.sha256 else { throw error }
+            return (try await Gallery.package(for: current, from: Self.galleryURL), current.sha256)
+        }
+    }
+
+    /// Without a word if it fails, because the older copy still works.
+    private func updateActivePack() {
+        guard busy == nil, let pack = activePack, isOutdated(pack), let newer = online.first(where: { $0.id == pack.id }) else { return }
+        downloadAndUse(newer)
     }
 
     /// Waits until the last click has reached the pointer, but not for a server or a file that does not answer.
@@ -350,8 +390,14 @@ final class AppModel {
 
     /// The packs on this Mac and the last list still work without a connection.
     func refreshGallery() async {
+        await fetchGallery()
+        updateActivePack()
+    }
+
+    private func fetchGallery() async {
         guard let gallery = try? await Gallery.fetch(from: Self.galleryURL, keepingIn: library.galleryFile) else { return }
         online = gallery.items
+        search(after: query)
     }
 
     // MARK: - adding and removing
@@ -438,6 +484,9 @@ final class AppModel {
         stopDownloading()
         let folder = try await install(arrival.package)
         drafts[folder.lastPathComponent] = arrival.draft
+        // it belongs to the person now, also when it replaces one from the gallery
+        checksums[folder.lastPathComponent] = nil
+        defaults.store(checksums, "checksums")
         reload()
         try Task.checkCancellation()
         // someone who just added something wants to see it
@@ -462,9 +511,12 @@ final class AppModel {
 
     // MARK: - first launch
 
-    /// Puts the first cursors on the pointer, so there is nothing left to set up.
-    func setUp() {
-        guard !defaults.bool(forKey: "isSetUp") else { return }
+    func start() {
+        if Installation.isNeeded { stage = .installing } else if Installation.isInApplications, !defaults.bool(forKey: "isSetUp") { stage = .welcome }
+    }
+
+    /// There is nothing left to set up after this.
+    func putOnFirstPack() {
         defaults.set(true, forKey: "isSetUp")
         if activePackID == nil, let pack = packs.first { use(pack) }
     }

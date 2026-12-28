@@ -45,10 +45,22 @@
   now looks at all frames and never enlarges the canvas more than four times past its place. Try sizes from the smallest drawing
   in the largest canvas.
 - **A vector file ended the app.** macOS follows `<use>` in circles until the stack is full. `VectorUses` looks first. Anything new
-  that reads an SVG from outside must ask it too.
+  that reads an SVG from outside must ask it too. It compares names loosely: the first version copied macOS's rules one by one, and a
+  space, `USE`, `xml:id` or a second link still got through.
 - **Closing or quitting looked like a hang.** `terminate` inside `windowWillClose` kept the closed window on the screen until the
   last download ended, and macOS ignores Quit while a sheet is open. Test both with a download that never answers.
 - **A Swift regex stalled the color picker.** It took forty times as long as a loop over the bytes, for every cursor and every step.
   Measure a drag on Paws, the heaviest pack, after a change to `Recolor` or `ArtCache`.
 - **The owner took a test copy for the app.** It had the same name, and it crashed. A test copy needs its own name and window title,
   opens no system panels, and the installed app is quit normally before it is replaced.
+- **Fletch vanished while someone used it.** `/Applications/Fletch.app` was replaced under the open copy, and macOS ended that one half a
+  minute later without a report. `install.sh` ends Fletch, waits until it is gone and only then replaces it. Do the same by hand.
+- **The copy on the disk image stayed open after installing.** It called `terminate` from a main actor task, the same trap as after
+  a login. Quit through `NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)`, everywhere.
+- **Right after a push, the app got the old gallery.** GitHub keeps the gzip copy of a file for 5 minutes, and only that one was
+  old. Ask with `curl --compressed`, and install for the final check after that time.
+- **Tests opened many windows on the owner's screen.** A test copy belongs under the desktop window, one at a time, without a Dock
+  icon. `window.level` below `CGWindowLevelForKey(.desktopWindow)` still draws and can be recorded.
+- **After a gallery update, packs no longer loaded and old ones hid the new.** The window still had the old list, and a downloaded copy
+  always won. A click that fails now fetches the list again, and `isOutdated` lets the new version win. After a change to the gallery
+  code, run it on data from before the update, with a gallery that changes while the window is open.
