@@ -1,0 +1,252 @@
+{
+  "format": 1,
+  "id": "open-hand",
+  "name": "Open Hand",
+  "author": "Haiku, Inc.",
+  "license": "MIT",
+  "source": "https://github.com/darealshinji/haiku-icons",
+  "category": "classic",
+  "summary": "The small white hand that points in the Haiku desktop.",
+  "backdrop": {
+    "light": "#336698",
+    "dark": "#29527A"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        26,
+        23
+      ],
+      "hotspot": [
+        5.0,
+        3.41
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        14,
+        26
+      ],
+      "hotspot": [
+        7.0,
+        13.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        26,
+        14
+      ],
+      "hotspot": [
+        13.0,
+        7.0
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        23,
+        27
+      ],
+      "hotspot": [
+        8.67,
+        3.68
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        11.3,
+        12.43
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        22,
+        20
+      ],
+      "hotspot": [
+        8.74,
+        4.35
+      ]
+    },
+    "busy": {
+      "image": "busy.svg",
+      "size": [
+        29,
+        26
+      ],
+      "hotspot": [
+        4.62,
+        3.49
+      ]
+    },
+    "wait": {
+      "image": "wait.svg",
+      "size": [
+        22,
+        26
+      ],
+      "hotspot": [
+        11.0,
+        13.0
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        13.5,
+        13.5
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        28,
+        27
+      ],
+      "hotspot": [
+        4.85,
+        3.71
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        28,
+        27
+      ],
+      "hotspot": [
+        4.85,
+        3.71
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13.0,
+        13.0
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        28,
+        27
+      ],
+      "hotspot": [
+        4.85,
+        3.71
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        22,
+        26
+      ],
+      "hotspot": [
+        3.41,
+        13.57
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        28,
+        20
+      ],
+      "hotspot": [
+        14.0,
+        10.0
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        20,
+        28
+      ],
+      "hotspot": [
+        10.0,
+        14.0
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        13.5,
+        13.5
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        27,
+        26
+      ],
+      "hotspot": [
+        10.11,
+        10.17
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        27,
+        26
+      ],
+      "hotspot": [
+        10.11,
+        10.17
+      ]
+    }
+  }
+}

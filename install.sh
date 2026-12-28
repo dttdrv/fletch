@@ -28,7 +28,7 @@ main() {
   rm -rf "$app"
   mv "$work/Fletch.app" "$app"
   open "$app"
-  echo "Done. Your new cursor is on. Look for Fletch in the menu bar to change it."
+  echo "Done. Your new cursor is on. Open Fletch again whenever you want another one."
 }
 
 # in a function, so a download that breaks off runs nothing

@@ -17,7 +17,33 @@
   "license": "CC0-1.0",
   "cursors": {
     "arrow": {
-      "image": "arrow.svg",
+      "frames": [
+        "arrow-01.svg",
+        "arrow-02.svg",
+        "arrow-03.svg",
+        "arrow-04.svg",
+        "arrow-05.svg",
+        "arrow-06.svg",
+        "arrow-07.svg",
+        "arrow-08.svg",
+        "arrow-09.svg",
+        "arrow-10.svg",
+        "arrow-11.svg",
+        "arrow-12.svg",
+        "arrow-13.svg",
+        "arrow-14.svg",
+        "arrow-15.svg",
+        "arrow-16.svg",
+        "arrow-17.svg",
+        "arrow-18.svg",
+        "arrow-19.svg",
+        "arrow-20.svg",
+        "arrow-21.svg",
+        "arrow-22.svg",
+        "arrow-23.svg",
+        "arrow-24.svg"
+      ],
+      "frameDuration": 0.09,
       "size": [
         24,
         30

@@ -8,52 +8,83 @@ struct CursorsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Stage(choice: tried ?? model.activeChoice)
+            Stage(model: model, shown: tried ?? model.activeChoice)
             OptionsBar(model: model)
             Divider()
             ScrollView {
-                LazyVGrid(columns: Tile.columns, spacing: 20) {
-                    ForEach(model.choices) { choice in
-                        Tile(choice: choice, isSelected: model.isActive(choice)) {
-                            tried = nil
-                            model.use(choice)
+                LazyVStack(alignment: .leading, spacing: 32) {
+                    ForEach(Array(model.shelves.enumerated()), id: \.element.id) { index, shelf in
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(shelf.id.capitalized).font(.title2.bold())
+                            LazyVGrid(columns: Tile.columns, spacing: 20) {
+                                if index == 0 { tile(.system) }
+                                ForEach(shelf.choices, content: tile)
+                            }
                         }
-                            .onHover { inside in
-                                if inside { tried = choice } else if tried?.id == choice.id { tried = nil }
-                            }
-                            .contextMenu {
-                                Button("Use") { model.use(choice) }
-                                if case .installed(let pack) = choice { PackActions(model: model, pack: pack) }
-                            }
                     }
-                    AddTile { FilePicker.choose(for: model) }
+                    if let problem = model.galleryProblem { GalleryProblem(model: model, problem: problem) }
                 }
                 .padding(24)
             }
         }
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+    }
+
+    private func tile(_ choice: Choice) -> some View {
+        Tile(choice: choice, isSelected: model.isActive(choice), isBusy: model.isBusy(choice)) {
+            tried = nil
+            model.use(choice)
+        }
+        .onHover { inside in
+            if inside { tried = choice } else if tried?.id == choice.id { tried = nil }
+        }
+        .contextMenu { TileActions(model: model, choice: choice) }
     }
 }
 
-private struct PackActions: View {
+/// The packs on this Mac still work without a connection.
+private struct GalleryProblem: View {
     let model: AppModel
-    let pack: Pack
+    let problem: String
 
     var body: some View {
-        Button("Export…") { FilePicker.export(pack, from: model) }
-        if model.canRemove(pack.folder) {
-            Divider()
-            Button("Move to Trash", role: .destructive) { model.remove(pack) }
+        HStack(spacing: 12) {
+            Text(problem).foregroundStyle(.secondary)
+            Button("Try Again") { Task { await model.refreshGallery() } }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct TileActions: View {
+    let model: AppModel
+    let choice: Choice
+
+    var body: some View {
+        Button("Use") { model.use(choice) }
+        if let source = choice.source { Link("See the Original Artwork", destination: source) }
+        if case .installed(let pack) = choice {
+            Button("Export…") { FilePicker.export(pack, from: model) }
+            if model.canRemove(pack.folder) {
+                Divider()
+                Button("Move to Trash", role: .destructive) { model.remove(pack) }
+            }
         }
     }
 }
 
 /// One pack, large. Pointing at any of its cursors puts it on the real pointer.
-struct Stage: View {
-    let choice: Choice
+private struct Stage: View {
+    let model: AppModel
+    let shown: Choice
+    /// Every cursor of an online pack. The gallery's list only carries three.
+    @State private var sample: Pack?
     @Environment(\.colorScheme) private var scheme
 
     private let columns = [GridItem(.adaptive(minimum: 46), spacing: 4)]
+
+    private var choice: Choice {
+        if case .online(let item) = shown, let sample, sample.id == item.id { .installed(sample) } else { shown }
+    }
 
     var body: some View {
         HStack(spacing: 28) {
@@ -63,6 +94,9 @@ struct Stage: View {
                     .lineLimit(2)
                 if let summary = choice.summary {
                     Text(summary).fixedSize(horizontal: false, vertical: true)
+                }
+                if let credit = choice.credit {
+                    Text(credit).font(.caption).opacity(0.75).lineLimit(2).padding(.top, 4)
                 }
             }
             .frame(width: 190, alignment: .leading)
@@ -91,6 +125,11 @@ struct Stage: View {
                 .ignoresSafeArea(edges: .top)
                 .animation(.easeOut(duration: 0.2), value: choice.id)
         }
+        .task(id: shown.id) {
+            // only for a pack someone stops at
+            guard (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
+            if let pack = await model.sample(of: shown), !Task.isCancelled { sample = pack }
+        }
     }
 }
 
@@ -98,17 +137,25 @@ private struct OptionsBar: View {
     let model: AppModel
 
     var body: some View {
-        HStack {
-            SizeSlider(model: model).frame(width: 220)
+        HStack(spacing: 16) {
+            SizeSlider(model: model).frame(width: 200)
             Spacer(minLength: 0)
-            Hint()
+            if model.hasChosenColors {
+                Text("The pointer colors of your Mac can hide these cursors.").foregroundStyle(.secondary)
+                Link("Reset Them", destination: SystemPointer.settingsPage).help("Opens System Settings. Click Reset Colors there.")
+            } else {
+                Text("Point at one to try it. Click to keep it.").foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Button("Add Your Own…") { FilePicker.choose(for: model) }
+                .help("Any picture, Windows cursors or a Mousecape cape. You can also drop it on this window.")
         }
         .padding(.horizontal, 28)
         .frame(height: 52)
     }
 }
 
-struct SizeSlider: View {
+private struct SizeSlider: View {
     let model: AppModel
 
     var body: some View {
@@ -128,17 +175,19 @@ struct SizeSlider: View {
 }
 
 /// One arrow on its colour, with the name under it.
-struct Tile: View {
+private struct Tile: View {
     static let columns = [GridItem(.adaptive(minimum: 124, maximum: 180), spacing: 18)]
 
     let choice: Choice
-    var isSelected = false
+    let isSelected: Bool
+    let isBusy: Bool
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Swatch(choice: choice)
+                    .overlay(alignment: .bottomTrailing) { if isBusy { ProgressView().controlSize(.small).padding(8) } }
                     .overlay {
                         if isSelected {
                             RoundedRectangle(cornerRadius: 14).strokeBorder(.tint, lineWidth: 3).padding(-5)
@@ -157,41 +206,19 @@ struct Tile: View {
     }
 }
 
-struct Swatch: View {
+private struct Swatch: View {
     let choice: Choice
-    var height = 96.0
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        CursorImage(choice: choice, role: .arrow, scale: .longestSide(height * 0.42))
+        CursorImage(choice: choice, role: .arrow, scale: .longestSide(40))
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(height: 96)
             .background(choice.backdrop.color(scheme), in: .rect(cornerRadius: 10))
     }
 }
 
-private struct AddTile: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 8) {
-                Image(systemName: "plus")
-                    .font(.title2)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 96)
-                    .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
-                Text("Add Your Own").lineLimit(1)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(PressStyle())
-        .help("Any picture, Windows cursors or a Mousecape cape. You can also drop it on this window.")
-    }
-}
-
-struct PressStyle: ButtonStyle {
+private struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)

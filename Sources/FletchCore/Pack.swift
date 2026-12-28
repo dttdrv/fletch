@@ -13,8 +13,6 @@ public struct Pack: Identifiable, Sendable {
         public var category: String?
         public var backdrop: Backdrop?
         public var shadow: Shadow?
-        /// Only for packs drawn in exactly two colours. People can change them.
-        public var colors: Colors?
         public var cursors: [CursorRole: Cursor]
 
         public init(id: String, name: String, author: String, summary: String? = nil, backdrop: Backdrop? = nil,
@@ -33,21 +31,6 @@ public struct Pack: Identifiable, Sendable {
         public var light: String
         public var dark: String
         public init(light: String, dark: String) { self.light = light; self.dark = dark }
-    }
-
-    public struct Colors: Codable, Sendable, Hashable {
-        public var fill: String
-        public var outline: String
-        public init(fill: String, outline: String) { self.fill = fill; self.outline = outline }
-
-        /// Swaps these colours in an SVG for others.
-        func replaced(by other: Colors, in svg: Data) -> Data {
-            // the marker keeps the two apart when a new colour equals the other old one
-            Data(String(decoding: svg, as: UTF8.self)
-                .replacingOccurrences(of: fill, with: "\u{1}")
-                .replacingOccurrences(of: outline, with: other.outline)
-                .replacingOccurrences(of: "\u{1}", with: other.fill).utf8)
-        }
     }
 
     public struct Shadow: Codable, Sendable {
@@ -86,8 +69,6 @@ public struct Pack: Identifiable, Sendable {
 
     public let manifest: Manifest
     public let folder: URL
-    /// The colours the user chose instead of the pack's own.
-    public var tint: Colors?
     public var id: String { manifest.id }
 
     public init(folder: URL) throws {
@@ -100,22 +81,13 @@ public struct Pack: Identifiable, Sendable {
         guard manifest.format == 1 else { throw FletchError("“\(manifest.name)” needs a newer version of Fletch.") }
         try Package.check(id: manifest.id)
         guard manifest.cursors[.arrow] != nil else { throw FletchError("“\(manifest.name)” has no arrow.") }
-        if let colors = manifest.colors {
-            guard colors.fill != colors.outline, CGColor.hex(colors.fill) != nil, CGColor.hex(colors.outline) != nil else {
-                throw FletchError("“\(manifest.name)”: “colors” needs two different colors like #101216.")
-            }
-        }
         for (role, cursor) in manifest.cursors { try check(cursor, role: role) }
     }
 
     public func art(for role: CursorRole) throws -> CursorArt? {
         guard let cursor = manifest.cursors[role] else { return nil }
         return try CursorArt(
-            frames: cursor.files.map { name in
-                let data = try Data(contentsOf: folder.appending(path: name))
-                guard let colors = manifest.colors, let tint, name.hasSuffix(".svg") else { return data }
-                return colors.replaced(by: tint, in: data)
-            },
+            frames: cursor.files.map { try Data(contentsOf: folder.appending(path: $0)) },
             frameDuration: cursor.frameDuration ?? 0,
             size: CGSize(width: cursor.size[0], height: cursor.size[1]),
             hotspot: CGPoint(x: cursor.hotspot[0], y: cursor.hotspot[1]),
@@ -142,5 +114,13 @@ public struct Pack: Identifiable, Sendable {
                 throw FletchError("\(label): “\(name)” is missing or cannot be read.")
             }
         }
+    }
+}
+
+extension CGColor {
+    public static func hex(_ text: String) -> CGColor? {
+        guard text.hasPrefix("#"), text.count == 7, let value = UInt32(text.dropFirst(), radix: 16) else { return nil }
+        func part(_ shift: UInt32) -> CGFloat { CGFloat(value >> shift & 0xFF) / 255 }
+        return CGColor(srgbRed: part(16), green: part(8), blue: part(0), alpha: 1)
     }
 }

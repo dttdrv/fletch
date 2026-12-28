@@ -18,7 +18,8 @@ public enum CursorServer {
         }
 
         init(_ art: CursorArt) {
-            self.init(size: art.size, hotspot: art.hotspot, frameCount: art.frames.count, frameDuration: art.frameDuration)
+            let canvas = CGSize(width: max(art.size.width, minimumCanvas), height: max(art.size.height, minimumCanvas))
+            self.init(size: canvas, hotspot: art.hotspot, frameCount: art.frames.count, frameDuration: art.frameDuration)
         }
 
         static func == (a: Shape, b: Shape) -> Bool {
@@ -42,13 +43,29 @@ public enum CursorServer {
     /// Pixels per point that stay sharp on a Retina display when macOS enlarges the pointer.
     public nonisolated static func density(pointerSize: Double) -> Double { pointerSize > 2 ? 8 : 4 }
 
+    /// MacBook Neo shows the system arrow instead of a small custom cursor, except near the edges of the screen. A larger canvas
+    /// stops that. macOS has no way to ask for it, so this goes by the model. Elsewhere it would only cost memory.
+    private nonisolated static let minimumCanvas: Double = {
+        var name = [CChar](repeating: 0, count: 32), length = name.count
+        sysctlbyname("hw.model", &name, &length, nil, 0)
+        return name.starts(with: "Mac17,5\0".utf8.map(CChar.init)) ? 96 : 0
+    }()
+
+    /// What macOS gets for this cursor.
+    private nonisolated static func art(for role: CursorRole, of pack: Pack) throws -> CursorArt? {
+        guard let art = try pack.art(for: role) else { return nil }
+        // an arrow that moves is a decoration, a busy cursor that moves is information
+        return role == .arrow && NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? art.still : art
+    }
+
     /// Draws every cursor sharp enough for `pointerSize`. This is the slow part, so keep it off the main thread.
     public nonisolated static func prepare(_ pack: Pack, pointerSize: Double) throws -> Prepared {
         let densities = [1, 2, density(pointerSize: pointerSize)]
         var prepared = Prepared()
         for role in pack.manifest.cursors.keys {
-            guard let art = try pack.art(for: role) else { continue }
-            let registration = Registration(shape: Shape(art), images: try densities.map { try art.strip(scale: $0) })
+            guard let art = try art(for: role, of: pack) else { continue }
+            let shape = Shape(art)
+            let registration = Registration(shape: shape, images: try densities.map { try art.strip(scale: $0, canvas: shape.size) })
             prepared.cursors += role.systemNames.map { ($0, registration) }
         }
         return prepared
@@ -56,8 +73,9 @@ public enum CursorServer {
 
     public static func apply(_ prepared: Prepared) throws {
         try saveOriginals()
-        // start from the originals so nothing from the previous pack stays behind
-        try restore()
+        // nothing from the previous pack may stay behind. This shows the Mac's own arrow for a moment, so only if it is needed.
+        let names = Set(prepared.cursors.map(\.name))
+        if CursorRole.allCases.flatMap(\.systemNames).contains(where: { !names.contains($0) && read($0) != nil }) { try restore() }
         for (name, registration) in prepared.cursors { try register(registration, as: name) }
 
         // macOS can report success and still ignore a cursor
@@ -76,10 +94,11 @@ public enum CursorServer {
         }
     }
 
-    /// False when macOS has put its own arrow back, for example after the pointer colour was changed.
-    public static func isApplied(_ pack: Pack) throws -> Bool {
-        guard let name = CursorRole.arrow.systemNames.last, let current = read(name), let art = try pack.art(for: .arrow) else { return false }
-        return current.shape == Shape(art)
+    /// False when macOS has put its own arrow back, or when the pack was drawn for a smaller pointer.
+    public static func isApplied(_ pack: Pack, pointerSize: Double) throws -> Bool {
+        guard let name = CursorRole.arrow.systemNames.last, let current = read(name), let art = try art(for: .arrow, of: pack) else { return false }
+        let pixels = current.images.map(\.width).max() ?? 0
+        return current.shape == Shape(art) && Double(pixels) >= (current.shape.size.width * density(pointerSize: pointerSize)).rounded()
     }
 
     /// The Mac's own cursor, also while a pack is in use. Only the arrow and text cursors can be read back then.
@@ -111,8 +130,10 @@ public enum CursorServer {
 
     private static func register(_ cursor: Registration, as name: String) throws {
         var seed: Int32 = 0
+        // only the arrow goes on the pointer right away. Showing each one would flick through the whole pack.
+        let showNow = name == CursorRole.arrow.systemNames.last
         let error = CGSRegisterCursorWithImages(
-            CGSMainConnectionID(), name, true, true, cursor.shape.size, cursor.shape.hotspot,
+            CGSMainConnectionID(), name, true, showNow, cursor.shape.size, cursor.shape.hotspot,
             cursor.shape.frameCount, cursor.shape.frameDuration, cursor.images as CFArray, &seed)
         guard error == .success else { throw FletchError("macOS refused the cursor (error \(error.rawValue)).") }
     }

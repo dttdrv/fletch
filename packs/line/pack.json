@@ -8,10 +8,6 @@
     "dark": "#B6BABD"
   },
   "category": "minimal",
-  "colors": {
-    "fill": "#15171C",
-    "outline": "#FFFFFF"
-  },
   "author": "Fletch",
   "license": "CC0-1.0",
   "cursors": {

@@ -71,7 +71,7 @@ public struct PictureDraft: Identifiable, Sendable {
                                           hotspot: CGPoint(x: hotspot.x * size.width, y: hotspot.y * size.height))])
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return Package(kind: .pack, files: ["pack.json": try encoder.encode(manifest), "arrow.png": png])
+        return Package(files: ["pack.json": try encoder.encode(manifest), "arrow.png": png])
     }
 
     // MARK: - pixels

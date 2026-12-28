@@ -21,7 +21,7 @@ public enum CursorRole: String, CaseIterable, Codable, Sendable, CodingKeyRepres
         switch self {
         // macOS 26 added the S names. macOS 27 ignores the older ones.
         case .arrow: ["com.apple.coregraphics.Arrow", "com.apple.coregraphics.ArrowS"]
-        case .text: ["com.apple.coregraphics.IBeam", "com.apple.coregraphics.IBeamS"]
+        case .text: ["com.apple.coregraphics.IBeam", "com.apple.coregraphics.IBeamXOR", "com.apple.coregraphics.IBeamS"]
         case .wait: ["com.apple.coregraphics.Wait"]
         case .alias: numbered(2)
         case .notAllowed: numbered(3)

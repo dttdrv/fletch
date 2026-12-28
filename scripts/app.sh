@@ -14,7 +14,7 @@ app=dist/Fletch.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/Fletch" "$app/Contents/MacOS/"
-cp -R packs plugins design/menubar.svg "$app/Contents/Resources/"
+cp -R packs "$app/Contents/Resources/"
 if [[ ! dist/Fletch.icns -nt design/icon.svg ]]; then
   swift scripts/icon.swift design/icon.svg dist/Fletch.iconset
   iconutil -c icns dist/Fletch.iconset -o dist/Fletch.icns

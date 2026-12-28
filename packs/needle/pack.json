@@ -4,10 +4,6 @@
   "name": "Needle",
   "summary": "Slim dark lines for precise work.",
   "category": "minimal",
-  "colors": {
-    "fill": "#16181D",
-    "outline": "#FFFFFF"
-  },
   "backdrop": {
     "light": "#C3DB3F",
     "dark": "#9CAF32"

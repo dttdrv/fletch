@@ -1,0 +1,12 @@
+name: Ask for a pack
+description: A cursor theme you would like in Fletch
+body:
+  - type: input
+    attributes:
+      label: Where is it?
+      description: A link to the original artwork. Its license must allow changed copies.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Anything else?

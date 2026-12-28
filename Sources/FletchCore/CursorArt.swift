@@ -17,15 +17,19 @@ public struct CursorArt: Sendable {
     }
 
     /// All frames stacked top to bottom, which is the layout macOS wants. `scale` is pixels per point.
-    public func strip(scale: CGFloat) throws -> CGImage {
-        let width = Int((size.width * scale).rounded())
-        let height = Int((size.height * scale).rounded())
+    /// A larger `canvas` adds clear space on the right and below, so the hotspot stays where it is.
+    public func strip(scale: CGFloat, canvas: CGSize? = nil) throws -> CGImage {
+        let canvas = canvas ?? size
+        let width = Int((canvas.width * scale).rounded())
+        let height = Int((canvas.height * scale).rounded())
         let context = try CGContext.bitmap(width: width, height: height * frames.count)
 
         context.interpolationQuality = .high
         for (index, data) in frames.enumerated() {
             guard let image = NSImage(data: data) else { throw FletchError("A cursor image cannot be read.") }
             let frame = CGRect(x: 0, y: height * (frames.count - 1 - index), width: width, height: height)
+            let drawing = CGRect(x: 0, y: frame.maxY - (size.height * scale).rounded(),
+                                 width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
             context.saveGState()
             context.clip(to: frame)
             if let shadow {
@@ -36,13 +40,16 @@ public struct CursorArt: Sendable {
             context.beginTransparencyLayer(auxiliaryInfo: nil)
             let previous = NSGraphicsContext.current
             NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
-            image.draw(in: frame)
+            image.draw(in: drawing)
             NSGraphicsContext.current = previous
             context.endTransparencyLayer()
             context.restoreGState()
         }
         return try context.finished()
     }
+
+    /// Only the first frame.
+    var still: CursorArt { CursorArt(frames: [frames[0]], frameDuration: 0, size: size, hotspot: hotspot, shadow: shadow) }
 
     /// Single frames for showing inside the app.
     public func images(scale: CGFloat) throws -> [CGImage] {

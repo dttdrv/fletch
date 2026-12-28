@@ -3,24 +3,12 @@ import Observation
 import ServiceManagement
 import SwiftUI
 
-enum Page: String, CaseIterable, Identifiable {
-    case cursors, plugins, discover
+/// Packs that go together. What the user added comes first, if there is any.
+struct Shelf: Identifiable {
+    static let categories = ["playful", "minimal", "classic"]
 
-    var id: Self { self }
-    var title: String { rawValue.capitalized }
-}
-
-/// A part of the gallery.
-enum Shelf: String, CaseIterable {
-    case all, minimal, classic, playful, plugins
-
-    func holds(_ item: Gallery.Item) -> Bool {
-        switch self {
-        case .all: true
-        case .plugins: item.kind == .plugin
-        case .minimal, .classic, .playful: item.kind == .pack && item.category == rawValue
-        }
-    }
+    let id: String
+    let choices: [Choice]
 }
 
 @MainActor @Observable
@@ -30,71 +18,120 @@ final class AppModel {
 
     private struct ChosenSize: Codable { var size: Double, settingsSize: Double }
 
-    var page = Page.cursors
-    var shelf = Shelf.all
-    var isSearching = false
     var problem: String?
     var picture: PictureDraft?
 
     private(set) var packs: [Pack] = []
-    private(set) var plugins: [Plugin] = []
     private(set) var online: [Gallery.Item] = []
     private(set) var galleryProblem: String?
-    private(set) var busy: Set<String> = []
+    /// The pack that is being downloaded.
+    private(set) var busy: String?
 
     private(set) var activePackID: String?
-    private(set) var enabledPlugins: Set<String>
     private(set) var pointerSize = SystemPointer.size
+    private(set) var hasChosenColors = false
     private var settingsSize = SystemPointer.settingsSize
-    private var pluginSettings: [String: [String: Plugin.SettingValue]]
     /// What was downloaded, to notice when the gallery has something newer.
     private var checksums: [String: String]
 
     @ObservationIgnored private let library: Library
-    @ObservationIgnored private let host = PluginHost()
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private var chosenSize: ChosenSize?
-    @ObservationIgnored private var drawnFor = 0.0
-    @ObservationIgnored private var settingsColors = SystemPointer.settingsColors
     @ObservationIgnored private var applying: Task<Void, Never>?
+    @ObservationIgnored private var downloading: Task<Void, Never>?
+    @ObservationIgnored private var samples: [String: Pack] = [:]
 
     init(library: Library) {
         self.library = library
         activePackID = defaults.string(forKey: "activePack")
-        enabledPlugins = Set(defaults.stringArray(forKey: "enabledPlugins") ?? [])
-        pluginSettings = defaults.stored("pluginSettings") ?? [:]
         checksums = defaults.stored("checksums") ?? [:]
         chosenSize = defaults.stored("pointerSize")
         problem = reload().first
-        updatePlugins()
         refresh()
     }
 
     // MARK: - cursors
 
-    var choices: [Choice] { [.system] + packs.map(Choice.installed) }
+    /// Every pack there is to choose from. One keeps its place when it is downloaded.
+    var shelves: [Shelf] {
+        let installed = Dictionary(uniqueKeysWithValues: packs.map { ($0.id, $0) })
+        let bundled = packs.filter { !canRemove($0.folder) }
+        let listed = Set(bundled.map(\.id) + online.map(\.id))
+        let gallery = online.filter { item in !bundled.contains { $0.id == item.id } }
+        let added = packs.filter { !listed.contains($0.id) }
+
+        let catalog = bundled.map { (category: $0.manifest.category, choice: Choice.installed($0)) }
+            + (gallery.filter { $0.isFeatured == true } + gallery.filter { $0.isFeatured != true })
+                .map { (category: $0.category, choice: installed[$0.id].map(Choice.installed) ?? .online($0)) }
+            // before the gallery has arrived, or after a pack has left it
+            + added.map { (category: $0.manifest.category, choice: .installed($0)) }
+        let own = catalog.filter { !Shelf.categories.contains($0.category ?? "") }.map(\.choice)
+        var shelves = Shelf.categories.map { category in Shelf(id: category, choices: catalog.filter { $0.category == category }.map(\.choice)) }
+        if !own.isEmpty { shelves.insert(Shelf(id: "yours", choices: own), at: 0) }
+        return shelves.filter { !$0.choices.isEmpty }
+    }
+
     var activePack: Pack? { packs.first { $0.id == activePackID } }
     var activeChoice: Choice { activePack.map(Choice.installed) ?? .system }
 
     func isActive(_ choice: Choice) -> Bool { choice.id == activeChoice.id }
 
+    func isBusy(_ choice: Choice) -> Bool {
+        if case .online(let item) = choice { item.id == busy } else { false }
+    }
+
     func use(_ choice: Choice) {
+        downloading?.cancel()
         switch choice {
         case .system:
             applying?.cancel()
             attempt { try CursorServer.restore() }
             setActive(nil)
         case .installed(let pack):
-            use(pack)
+            guard let newer = online.first(where: { $0.id == pack.id && checksums[pack.id] != nil && checksums[pack.id] != $0.sha256 }) else { return use(pack) }
+            // the older copy still works without a connection
+            downloadAndUse(newer, orUse: pack)
         case .online(let item):
-            Task {
-                guard await download(item), let pack = packs.first(where: { $0.id == item.id }) else { return }
-                use(pack)
+            downloadAndUse(item)
+        }
+    }
+
+    private func downloadAndUse(_ item: Gallery.Item, orUse older: Pack? = nil) {
+        downloading = Task {
+            do {
+                busy = item.id
+                defer { if busy == item.id { busy = nil } }
+                let package = try await Gallery.package(for: item, from: Self.galleryURL)
+                try Task.checkCancellation()
+                try library.add(package)
+                checksums[item.id] = item.sha256
+                defaults.store(checksums, "checksums")
+                reload()
+                if let pack = packs.first(where: { $0.id == item.id }) { use(pack) }
+            } catch {
+                // someone who has clicked on another pack meanwhile does not wait for this one
+                guard !Task.isCancelled else { return }
+                if let older { use(older) } else { problem = error.localizedDescription }
             }
         }
     }
 
-    /// Follows System Settings and puts the pack back when macOS has dropped it, as it does at login.
+    /// Waits until the last click has reached the pointer.
+    func finishChanges() async {
+        await downloading?.value
+        await applying?.value
+    }
+
+    /// Puts the pack back after a login. macOS may still set up its own pointer in the first moments, so this looks again for a while.
+    func returnAfterLogin() async {
+        for _ in 0..<30 {
+            refresh()
+            await applying?.value
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// Follows System Settings and puts the pack back when macOS has dropped it, as it does at logout.
     func refresh() {
         settingsSize = SystemPointer.settingsSize
         if let chosenSize {
@@ -104,32 +141,29 @@ final class AppModel {
         }
         pointerSize = SystemPointer.size
 
-        let colors = SystemPointer.settingsColors
-        if colors != settingsColors {
-            settingsColors = colors
-            retint()
-        }
+        hasChosenColors = SystemPointer.hasChosenColors
         guard let pack = activePack else { return }
-        let isApplied = (try? CursorServer.isApplied(pack)) ?? false
-        if !isApplied || drawnFor < CursorServer.density(pointerSize: pointerSize) { apply(pack) }
+        if (try? CursorServer.isApplied(pack, pointerSize: pointerSize)) != true {
+            // the choice stays even if it fails now, for example right after login
+            apply(pack) {}
+        }
     }
 
     private func use(_ pack: Pack) {
         setActive(pack.id)
-        apply(pack)
+        apply(pack) { self.setActive(nil) }
     }
 
-    private func apply(_ pack: Pack) {
+    private func apply(_ pack: Pack, orElse giveUp: @escaping () -> Void) {
         applying?.cancel()
         let pointerSize = pointerSize
-        drawnFor = CursorServer.density(pointerSize: pointerSize)
         applying = Task {
             do {
                 let drawn = try await Task.detached(priority: .userInitiated) { try CursorServer.prepare(pack, pointerSize: pointerSize) }.value
                 guard !Task.isCancelled else { return }
                 try CursorServer.apply(drawn)
             } catch {
-                setActive(nil)
+                giveUp()
                 problem = error.localizedDescription
             }
         }
@@ -138,9 +172,23 @@ final class AppModel {
     private func setActive(_ id: String?) {
         activePackID = id
         defaults.set(id, forKey: "activePack")
+        returnsAtLogin(id != nil)
     }
 
-    // MARK: - size and colours
+    /// macOS drops custom cursors at logout. Fletch then opens for a moment at the next login, without a window.
+    private func returnsAtLogin(_ isNeeded: Bool) {
+        guard Installation.isInApplications else { return }
+        let login = SMAppService.mainApp
+        switch (login.status, isNeeded) {
+        // turned off in System Settings, and it stays that way
+        case (.requiresApproval, true), (.enabled, true): break
+        case (_, true): attempt { try login.register() }
+        case (.enabled, false), (.requiresApproval, false): attempt { try login.unregister() }
+        case (_, false): break
+        }
+    }
+
+    // MARK: - size
 
     /// Changes the pointer right away, so the slider can be judged with the pointer that drags it.
     func setPointerSize(_ size: Double) {
@@ -161,78 +209,7 @@ final class AppModel {
         defaults.store(chosenSize, "pointerSize")
     }
 
-    /// Two-colour packs take the pointer colours from System Settings, if someone changed them there.
-    private func retint() {
-        for index in packs.indices { packs[index].tint = settingsColors }
-    }
-
-    // MARK: - plugins
-
-    func setPlugin(_ id: String, enabled: Bool) {
-        if enabled { enabledPlugins.insert(id) } else { enabledPlugins.remove(id) }
-        defaults.set(enabledPlugins.sorted(), forKey: "enabledPlugins")
-        updatePlugins()
-    }
-
-    /// Downloads it first if it is not on this Mac yet, or if there is a newer one.
-    func setPlugin(_ item: Gallery.Item, enabled: Bool) {
-        guard enabled, availability(of: item) != .installed else { return setPlugin(item.id, enabled: enabled) }
-        Task {
-            await download(item)
-            // the older copy still works without a connection
-            if availability(of: item) != .missing { setPlugin(item.id, enabled: true) }
-        }
-    }
-
-    func settings(for plugin: Plugin.Manifest) -> [String: Plugin.SettingValue] {
-        plugin.defaults.merging(pluginSettings[plugin.id] ?? [:]) { _, chosen in chosen }
-    }
-
-    func set(_ value: Plugin.SettingValue, for key: String, in plugin: Plugin.Manifest) {
-        pluginSettings[plugin.id, default: [:]][key] = value
-        settingsChanged(plugin)
-    }
-
-    func resetSettings(of plugin: Plugin.Manifest) {
-        pluginSettings[plugin.id] = nil
-        settingsChanged(plugin)
-    }
-
-    private func settingsChanged(_ plugin: Plugin.Manifest) {
-        defaults.store(pluginSettings, "pluginSettings")
-        attempt { try host.update(plugin.id, settings: settings(for: plugin)) }
-    }
-
-    private func updatePlugins() {
-        for id in host.runningIDs.subtracting(enabledPlugins) { host.stop(id) }
-        attempt {
-            for plugin in plugins where enabledPlugins.contains(plugin.id) { try host.start(plugin, settings: settings(for: plugin.manifest)) }
-        }
-    }
-
     // MARK: - gallery
-
-    enum Availability { case missing, outdated, installed }
-
-    /// The gallery without what came with the app, which is on the other pages already.
-    var newOnline: [Gallery.Item] {
-        let bundled = Set(packs.filter { !canRemove($0.folder) }.map(\.id) + plugins.filter { !canRemove($0.folder) }.map(\.id))
-        return online.filter { !bundled.contains($0.id) }
-    }
-
-    func discover(_ shelf: Shelf) {
-        self.shelf = shelf
-        page = .discover
-    }
-
-    func availability(of item: Gallery.Item) -> Availability {
-        let isInstalled = switch item.kind {
-        case .pack: packs.contains { $0.id == item.id }
-        case .plugin: plugins.contains { $0.id == item.id }
-        }
-        guard isInstalled else { return .missing }
-        return checksums[item.id].map { $0 == item.sha256 } ?? true ? .installed : .outdated
-    }
 
     func refreshGallery() async {
         do {
@@ -243,29 +220,14 @@ final class AppModel {
         }
     }
 
-    @discardableResult
-    func download(_ item: Gallery.Item) async -> Bool {
-        guard busy.insert(item.id).inserted else { return false }
-        defer { busy.remove(item.id) }
-        do {
-            try library.add(await Gallery.package(for: item, from: Self.galleryURL))
-            checksums[item.id] = item.sha256
-            defaults.store(checksums, "checksums")
-            if item.kind == .plugin { host.stop(item.id) }
-            reload()
-            updatePlugins()
-            if item.id == activePackID, let pack = activePack { apply(pack) }
-            return true
-        } catch {
-            problem = error.localizedDescription
-            return false
-        }
-    }
-
-    /// All the cursors of an online pack, to look at before adding it.
-    func sample(of item: Gallery.Item) async -> Pack? {
+    /// All the cursors of an online pack, to look at before using it.
+    func sample(of choice: Choice) async -> Pack? {
+        guard case .online(let item) = choice else { return nil }
+        if let sample = samples[item.sha256] { return sample }
         let folder = FileManager.default.temporaryDirectory.appending(path: "samples")
-        return try? await Pack(folder: Gallery.package(for: item, from: Self.galleryURL).install(into: folder))
+        let sample = try? await Pack(folder: Gallery.package(for: item, from: Self.galleryURL).install(into: folder))
+        samples[item.sha256] = sample
+        return sample
     }
 
     // MARK: - adding and removing
@@ -282,7 +244,7 @@ final class AppModel {
                 default:
                     if (try url.resourceValues(forKeys: [.isDirectoryKey])).isDirectory == true {
                         let names = try FileManager.default.contentsOfDirectory(atPath: url.path)
-                        if names.contains("pack.json") || names.contains("plugin.json") {
+                        if names.contains(Package.manifestName) {
                             try finishAdding(Package(folder: url))
                         } else {
                             windows.append(url)
@@ -307,37 +269,21 @@ final class AppModel {
 
     func remove(_ pack: Pack) {
         if activePackID == pack.id { use(.system) }
-        remove(folder: pack.folder, id: pack.id)
-    }
-
-    func remove(_ plugin: Plugin) {
-        setPlugin(plugin.id, enabled: false)
-        remove(folder: plugin.folder, id: plugin.id)
+        attempt { try library.remove(pack.folder) }
+        checksums[pack.id] = nil
+        defaults.store(checksums, "checksums")
+        reload()
     }
 
     func export(_ pack: Pack, to url: URL) {
         attempt { try Package(folder: pack.folder).archive().write(to: url) }
     }
 
-    private func remove(folder: URL, id: String) {
-        attempt { try library.remove(folder) }
-        checksums[id] = nil
-        defaults.store(checksums, "checksums")
-        reload()
-    }
-
     private func finishAdding(_ package: Package) throws {
         let folder = try library.add(package)
         reload()
         // someone who just added something wants to see it
-        switch package.kind {
-        case .pack:
-            page = .cursors
-            if let pack = packs.first(where: { $0.id == folder.lastPathComponent }) { use(pack) }
-        case .plugin:
-            page = .plugins
-            setPlugin(folder.lastPathComponent, enabled: true)
-        }
+        if let pack = packs.first(where: { $0.id == folder.lastPathComponent }) { use(pack) }
     }
 
     /// Returns what could not be read.
@@ -345,8 +291,6 @@ final class AppModel {
     private func reload() -> [String] {
         let contents = library.load()
         packs = contents.packs
-        plugins = contents.plugins
-        retint()
         ArtCache.clear()
         return contents.problems
     }
@@ -357,26 +301,11 @@ final class AppModel {
 
     // MARK: - first launch
 
-    /// Puts the first cursors on the pointer and keeps them there after a restart, so there is nothing left to set up.
+    /// Puts the first cursors on the pointer, so there is nothing left to set up.
     func setUp() {
         guard !defaults.bool(forKey: "isSetUp") else { return }
         defaults.set(true, forKey: "isSetUp")
         if activePackID == nil, let pack = packs.first { use(pack) }
-        opensAtLogin = true
-    }
-
-    // MARK: - open at login
-
-    var opensAtLogin: Bool {
-        get {
-            access(keyPath: \.opensAtLogin)
-            return SMAppService.mainApp.status == .enabled
-        }
-        set {
-            withMutation(keyPath: \.opensAtLogin) {
-                attempt { newValue ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister() }
-            }
-        }
     }
 }
 

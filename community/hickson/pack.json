@@ -1,0 +1,310 @@
+{
+  "format": 1,
+  "id": "hickson",
+  "name": "Hickson",
+  "author": "Gerhard Großmann",
+  "license": "GPL-3.0-or-later",
+  "source": "https://github.com/charakterziffer/cursor-toolbox",
+  "category": "classic",
+  "summary": "Folded white facets without a single curve.",
+  "backdrop": {
+    "light": "#C8553D",
+    "dark": "#A04431"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        19,
+        24
+      ],
+      "hotspot": [
+        3.15,
+        3.04
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        15,
+        24
+      ],
+      "hotspot": [
+        7.5,
+        12.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        24,
+        15
+      ],
+      "hotspot": [
+        12.0,
+        7.5
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        21,
+        22
+      ],
+      "hotspot": [
+        7.79,
+        3.53
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        21,
+        23
+      ],
+      "hotspot": [
+        10.91,
+        11.5
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        21,
+        18
+      ],
+      "hotspot": [
+        10.91,
+        8.54
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg",
+        "busy-09.svg",
+        "busy-10.svg",
+        "busy-11.svg",
+        "busy-12.svg",
+        "busy-13.svg",
+        "busy-14.svg",
+        "busy-15.svg",
+        "busy-16.svg"
+      ],
+      "frameDuration": 0.075,
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        3.47,
+        3.31
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg",
+        "wait-09.svg",
+        "wait-10.svg",
+        "wait-11.svg",
+        "wait-12.svg",
+        "wait-13.svg",
+        "wait-14.svg",
+        "wait-15.svg",
+        "wait-16.svg"
+      ],
+      "frameDuration": 0.075,
+      "size": [
+        23,
+        24
+      ],
+      "hotspot": [
+        11.5,
+        12.0
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        24,
+        26
+      ],
+      "hotspot": [
+        3.21,
+        3.45
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        22,
+        26
+      ],
+      "hotspot": [
+        3.13,
+        3.45
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        26,
+        23
+      ],
+      "hotspot": [
+        13.0,
+        11.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        21,
+        26
+      ],
+      "hotspot": [
+        4.98,
+        5.31
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.13,
+        3.48
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        25,
+        24
+      ],
+      "hotspot": [
+        3.19,
+        3.04
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        25,
+        17
+      ],
+      "hotspot": [
+        12.5,
+        8.5
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        17,
+        25
+      ],
+      "hotspot": [
+        8.5,
+        12.5
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        21,
+        21
+      ],
+      "hotspot": [
+        10.5,
+        10.5
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        24,
+        22
+      ],
+      "hotspot": [
+        10.38,
+        11.0
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        24,
+        22
+      ],
+      "hotspot": [
+        10.38,
+        11.0
+      ]
+    }
+  }
+}

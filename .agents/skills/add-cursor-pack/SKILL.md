@@ -1,6 +1,6 @@
 ---
 name: add-cursor-pack
-description: Draw a new cursor pack for Fletch or convert an existing cursor theme, then put it in the gallery. Use for new packs, theme conversions, wrong click points and license questions about packs. Not for plugins.
+description: Draw a new cursor pack for Fletch or convert an existing cursor theme, then put it in the gallery. Use for new packs, theme conversions, wrong click points and license questions about packs.
 ---
 
 # Add a cursor pack
@@ -11,10 +11,9 @@ description: Draw a new cursor pack for Fletch or convert an existing cursor the
    trademark. Put the source link and commit in the first line of `LICENSE.txt`.
 3. Take click points from the theme's build config, scale them with the drawing, and look at them on the image. Theme
    configs are sometimes wrong.
-4. If the pack has exactly two colors, declare `colors`. Then every fill and stroke must be one of those two strings.
-5. macOS skips SVG filters, masks, `<use>` and CSS without an error. Compare each cursor with the original in a browser,
+4. macOS skips SVG filters, masks, `<use>` and CSS without an error. Compare each cursor with the original in a browser,
    because `check` cannot see a missing part.
-6. Run `scripts/gallery.sh`.
+5. Run `scripts/gallery.sh`.
 
 ## See it as the real pointer
 
@@ -24,5 +23,12 @@ description: Draw a new cursor pack for Fletch or convert an existing cursor the
 ```
 
 The pointer changes at its next movement, so a screenshot without moving it first shows the old one. Look at it on
-white, on black, and at the largest size in System Settings. If Fletch is running, it puts its own pack back at the next
-app switch: quit it first.
+white, on black, and at the largest size in System Settings. Quit Fletch first, or it puts its own
+pack back.
+
+## Already looked at and left out
+
+- License: Posy's cursors (non-commercial), xcursor-plan9, NEURODANCE, sainnhe's Capitaine fork. Unclear: cat-cursors, KDE Classic remaster.
+- Copies Apple, Microsoft or another company: McMojave, WhiteSur, apple_cursor, retrosmart, AOSP, game and anime themes.
+- Too few pixels: openzone, redglass, whiteglass.
+- Too close to a pack we have: Vimix, Colloid, Numix, Material, Sweet, Dracula, Quintom, Polar, Afterglow.

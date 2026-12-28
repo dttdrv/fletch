@@ -4,10 +4,6 @@
   "name": "Ink",
   "summary": "Solid black shapes with a fine white edge.",
   "category": "minimal",
-  "colors": {
-    "fill": "#101114",
-    "outline": "#FFFFFF"
-  },
   "backdrop": {
     "light": "#F5B82E",
     "dark": "#C49325"

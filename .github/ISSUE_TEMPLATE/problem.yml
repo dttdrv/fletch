@@ -1,0 +1,25 @@
+name: Something does not work
+description: A cursor does not change, disappears or looks wrong
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Which pack, and in which app? A photo helps, because recordings can show the right cursor when the screen does not.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Mac and macOS version
+      placeholder: MacBook Air M4, macOS 27.3
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Fletch version
+      placeholder: 0.2.0
+  - type: checkboxes
+    attributes:
+      label: Did you try this?
+      options:
+        - label: Reset Colors for the pointer in System Settings, Accessibility, Display
+        - label: Quit other cursor apps, such as Mousecape

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The packs and plugins on this Mac: the ones inside the app, then the ones the user added.
+/// The packs on this Mac: the ones inside the app, then the ones the user added.
 public struct Library: Sendable {
     public let bundled: URL
     public let added: URL
@@ -12,7 +12,6 @@ public struct Library: Sendable {
 
     public struct Contents: Sendable {
         public var packs: [Pack] = []
-        public var plugins: [Plugin] = []
         /// Items that could not be read, with the reason.
         public var problems: [String] = []
     }
@@ -26,19 +25,13 @@ public struct Library: Sendable {
                     if let index = contents.packs.firstIndex(where: { $0.id == pack.id }) { contents.packs[index] = pack } else { contents.packs.append(pack) }
                 } catch { contents.problems.append(error.localizedDescription) }
             }
-            for folder in folders(in: root.appending(path: "plugins")) {
-                do {
-                    let plugin = try Plugin(folder: folder)
-                    if let index = contents.plugins.firstIndex(where: { $0.id == plugin.id }) { contents.plugins[index] = plugin } else { contents.plugins.append(plugin) }
-                } catch { contents.problems.append(error.localizedDescription) }
-            }
         }
         return contents
     }
 
     @discardableResult
     public func add(_ package: Package) throws -> URL {
-        try package.install(into: added.appending(path: package.kind == .pack ? "packs" : "plugins"))
+        try package.install(into: added.appending(path: "packs"))
     }
 
     public func canRemove(_ folder: URL) -> Bool {

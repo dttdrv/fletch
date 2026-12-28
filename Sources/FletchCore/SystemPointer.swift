@@ -2,7 +2,7 @@ import CoreGraphics
 import CursorSPI
 import Foundation
 
-/// The pointer size and colours from System Settings, Accessibility, Display.
+/// The pointer size and colors from System Settings, Accessibility, Display.
 @MainActor
 public enum SystemPointer {
     public static let sizes: ClosedRange<Double> = 1...4
@@ -23,11 +23,12 @@ public enum SystemPointer {
     /// The size saved in System Settings.
     public static var settingsSize: Double { (value("mouseDriverCursorSize") as? NSNumber)?.doubleValue ?? 1 }
 
-    /// The colours chosen in System Settings, or nothing while they are the usual black and white.
-    public static var settingsColors: Pack.Colors? {
-        let colors = Pack.Colors(fill: color("cursorFill") ?? "#000000", outline: color("cursorOutline") ?? "#FFFFFF")
-        return colors == Pack.Colors(fill: "#000000", outline: "#FFFFFF") ? nil : colors
+    /// True if the pointer is not the usual black and white. macOS can then show its own pointer instead of ours.
+    public static var hasChosenColors: Bool {
+        isChosen("cursorFill", usual: 0) || isChosen("cursorOutline", usual: 1)
     }
+
+    public static let settingsPage = URL(string: "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?Display")!
 
     private static let domain = "com.apple.universalaccess" as CFString
 
@@ -36,9 +37,8 @@ public enum SystemPointer {
         return CFPreferencesCopyAppValue(key as CFString, domain)
     }
 
-    private static func color(_ key: String) -> String? {
-        guard let parts = value(key) as? [String: NSNumber] else { return nil }
-        let bytes = ["red", "green", "blue"].compactMap { parts[$0].map { Int((min(max($0.doubleValue, 0), 1) * 255).rounded()) } }
-        return bytes.count == 3 ? "#" + bytes.map { String(format: "%02X", $0) }.joined() : nil
+    private static func isChosen(_ key: String, usual: Double) -> Bool {
+        guard let parts = value(key) as? [String: NSNumber] else { return false }
+        return ["red", "green", "blue"].contains { abs((parts[$0]?.doubleValue ?? usual) - usual) > 0.01 }
     }
 }

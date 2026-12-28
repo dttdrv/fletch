@@ -1,6 +1,8 @@
 import FletchCore
+import Foundation
 
 /// Something you can point with: the Mac's own cursors, a pack on this Mac, or one from the online gallery.
+/// A pack has the same id before and after its download.
 enum Choice: Identifiable {
     case system
     case installed(Pack)
@@ -10,7 +12,7 @@ enum Choice: Identifiable {
         switch self {
         case .system: "system"
         case .installed(let pack): "pack/" + pack.id
-        case .online(let item): "online/" + item.id
+        case .online(let item): "pack/" + item.id
         }
     }
 
@@ -28,6 +30,26 @@ enum Choice: Identifiable {
         case .installed(let pack): pack.manifest.summary
         case .online(let item): item.summary
         }
+    }
+
+    /// Who drew it, for artwork that is not ours.
+    var credit: String? {
+        let (author, license) = switch self {
+        case .system: (nil as String?, nil as String?)
+        case .installed(let pack): (pack.manifest.author, pack.manifest.license)
+        case .online(let item): (item.author, item.license)
+        }
+        guard let author, let license, author != "Fletch" else { return nil }
+        return "\(author), \(license)"
+    }
+
+    var source: URL? {
+        let source = switch self {
+        case .system: nil as String?
+        case .installed(let pack): pack.manifest.source
+        case .online(let item): item.source
+        }
+        return source.flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }
     }
 
     var backdrop: Pack.Backdrop {
@@ -51,7 +73,7 @@ enum Choice: Identifiable {
     var artID: String {
         switch self {
         case .system: "system"
-        case .installed(let pack): "\(pack.folder.path)|\(pack.tint?.fill ?? "")|\(pack.tint?.outline ?? "")"
+        case .installed(let pack): pack.folder.path
         case .online(let item): item.sha256
         }
     }

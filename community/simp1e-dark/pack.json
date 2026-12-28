@@ -11,10 +11,6 @@
     "light": "#B8DE4E",
     "dark": "#93B23E"
   },
-  "colors": {
-    "fill": "#000000",
-    "outline": "#FFFFFF"
-  },
   "shadow": {
     "y": 1,
     "blur": 2,

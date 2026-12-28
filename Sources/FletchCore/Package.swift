@@ -7,19 +7,12 @@ public struct FletchError: LocalizedError, Equatable {
     public init(_ message: String) { errorDescription = message }
 }
 
-/// The files of one pack or plugin, before it is on disk. On disk as a single file it has the `.fletch` extension.
+/// The files of one pack, before it is on disk. On disk as a single file it has the `.fletch` extension.
 public struct Package: Codable, Sendable {
-    public enum Kind: String, Codable, Sendable {
-        case pack, plugin
+    /// Part of the file format. Version 0.1 also had plugins.
+    public enum Kind: String, Codable, Sendable { case pack }
 
-        var manifestName: String {
-            switch self {
-            case .pack: "pack.json"
-            case .plugin: "plugin.json"
-            }
-        }
-    }
-
+    public static let manifestName = "pack.json"
     static let maximumBytes = 16 << 20
     static let maximumFiles = 600
 
@@ -27,9 +20,9 @@ public struct Package: Codable, Sendable {
     public let kind: Kind
     public let files: [String: Data]
 
-    public init(kind: Kind, files: [String: Data]) {
+    public init(files: [String: Data]) {
         self.format = 1
-        self.kind = kind
+        self.kind = .pack
         self.files = files
     }
 
@@ -45,13 +38,12 @@ public struct Package: Codable, Sendable {
 
     public init(folder: URL) throws {
         let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { !$0.hasPrefix(".") }
-        let kind: Kind = names.contains(Kind.plugin.manifestName) ? .plugin : .pack
-        guard names.contains(kind.manifestName) else {
-            throw FletchError("“\(folder.lastPathComponent)” has no pack.json or plugin.json.")
+        guard names.contains(Self.manifestName) else {
+            throw FletchError("“\(folder.lastPathComponent)” has no \(Self.manifestName).")
         }
         var files: [String: Data] = [:]
         for name in names { files[name] = try Data(contentsOf: folder.appending(path: name)) }
-        self.init(kind: kind, files: files)
+        self.init(files: files)
     }
 
     public func archive() throws -> Data {
@@ -75,10 +67,7 @@ public struct Package: Codable, Sendable {
         let folder = staging.appending(path: id)
         try manager.createDirectory(at: folder, withIntermediateDirectories: false)
         for (name, data) in files { try data.write(to: folder.appending(path: name)) }
-        switch kind {
-        case .pack: _ = try Pack(folder: folder)
-        case .plugin: _ = try Plugin(folder: folder)
-        }
+        _ = try Pack(folder: folder)
 
         let destination = parent.appending(path: id)
         if manager.fileExists(atPath: destination.path) {
@@ -101,8 +90,8 @@ public struct Package: Codable, Sendable {
 
     private func manifestID() throws -> String {
         struct Identity: Decodable { let id: String }
-        guard let data = files[kind.manifestName], let id = try? JSONDecoder().decode(Identity.self, from: data).id else {
-            throw FletchError("\(kind.manifestName) is missing or damaged.")
+        guard let data = files[Self.manifestName], let id = try? JSONDecoder().decode(Identity.self, from: data).id else {
+            throw FletchError("\(Self.manifestName) is missing or damaged.")
         }
         try Self.check(id: id)
         return id

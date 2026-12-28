@@ -4,10 +4,6 @@
   "name": "Wedge",
   "summary": "White wedges, bars and circles with a thin dark edge.",
   "category": "minimal",
-  "colors": {
-    "fill": "#FFFFFF",
-    "outline": "#15171C"
-  },
   "backdrop": {
     "light": "#F0629A",
     "dark": "#C04E7B"

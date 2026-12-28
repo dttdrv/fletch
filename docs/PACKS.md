@@ -11,7 +11,6 @@ A pack is a folder in `community/` (or in `packs/`, for the ones inside the app)
   "license": "CC0-1.0",
   "summary": "One short, plain sentence.",
   "category": "minimal",
-  "colors": { "fill": "#101114", "outline": "#FFFFFF" },
   "backdrop": { "light": "#F2B632", "dark": "#8A6410" },
   "shadow": { "y": 1, "blur": 2, "opacity": 0.35 },
   "cursors": {
@@ -26,12 +25,11 @@ A pack is a folder in `community/` (or in `packs/`, for the ones inside the app)
 | `id` | Lowercase letters, digits and dashes. Same as the folder name. |
 | `license`, `source` | An SPDX license name, and the page of the original artwork if you converted someone else's. Put the full license in `LICENSE.txt`. |
 | `category` | `minimal`, `classic` or `playful`. |
-| `colors` | Only for packs drawn in exactly two colors. They follow the pointer colors in System Settings, if someone changed those. Every fill and stroke must be one of these two strings, written the same way. |
 | `backdrop` | The color behind the pack in the app, for light and dark appearance. |
 | `shadow` | Optional. Drawn by the app under every cursor, in points. Leave room for it in the canvas. |
 | `size` | Canvas size in points, up to 128 x 128. The macOS arrow is about 12 x 18 points of ink on a 28 x 40 canvas. |
 | `hotspot` | The point that clicks, in points from the top left. |
-| `image` / `frames` | One image, or 2 to 24 frames. macOS rejects more than 24. |
+| `image` / `frames` | One image, or 2 to 24 frames. macOS rejects more than 24. An animated arrow stands still when Reduce Motion is on. |
 | `frameDuration` | Seconds per frame. |
 
 ## Images

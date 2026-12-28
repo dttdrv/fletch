@@ -1,0 +1,313 @@
+{
+  "format": 1,
+  "id": "future",
+  "name": "Future",
+  "author": "yeyushengfan258",
+  "license": "GPL-3.0-only",
+  "source": "https://github.com/yeyushengfan258/Future-cursors",
+  "category": "playful",
+  "summary": "White with a drop of honey and a honeycomb to wait.",
+  "backdrop": {
+    "light": "#4A7C94",
+    "dark": "#3B6376"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        19,
+        24
+      ],
+      "hotspot": [
+        4.0,
+        3.34
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        14,
+        24
+      ],
+      "hotspot": [
+        7.0,
+        12.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        24,
+        14
+      ],
+      "hotspot": [
+        12.0,
+        7.0
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        23,
+        24
+      ],
+      "hotspot": [
+        10.13,
+        4.27
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        24,
+        25
+      ],
+      "hotspot": [
+        12.69,
+        14.5
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        23,
+        23
+      ],
+      "hotspot": [
+        11.5,
+        12.53
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg",
+        "busy-09.svg",
+        "busy-10.svg",
+        "busy-11.svg",
+        "busy-12.svg",
+        "busy-13.svg",
+        "busy-14.svg",
+        "busy-15.svg",
+        "busy-16.svg",
+        "busy-17.svg",
+        "busy-18.svg",
+        "busy-19.svg",
+        "busy-20.svg",
+        "busy-21.svg",
+        "busy-22.svg",
+        "busy-23.svg"
+      ],
+      "frameDuration": 0.03,
+      "size": [
+        33,
+        34
+      ],
+      "hotspot": [
+        4.34,
+        3.54
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg",
+        "wait-09.svg",
+        "wait-10.svg",
+        "wait-11.svg",
+        "wait-12.svg",
+        "wait-13.svg",
+        "wait-14.svg",
+        "wait-15.svg",
+        "wait-16.svg",
+        "wait-17.svg",
+        "wait-18.svg",
+        "wait-19.svg",
+        "wait-20.svg",
+        "wait-21.svg",
+        "wait-22.svg",
+        "wait-23.svg"
+      ],
+      "frameDuration": 0.03,
+      "size": [
+        35,
+        33
+      ],
+      "hotspot": [
+        17.5,
+        16.5
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        37,
+        37
+      ],
+      "hotspot": [
+        18.5,
+        18.5
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        30,
+        34
+      ],
+      "hotspot": [
+        4.15,
+        3.77
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        30,
+        33
+      ],
+      "hotspot": [
+        4.38,
+        3.47
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        14.5,
+        14.5
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        30,
+        34
+      ],
+      "hotspot": [
+        4.15,
+        3.81
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        30,
+        33
+      ],
+      "hotspot": [
+        3.74,
+        4.14
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        37,
+        13
+      ],
+      "hotspot": [
+        18.5,
+        6.5
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        13,
+        37
+      ],
+      "hotspot": [
+        6.5,
+        18.5
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        14.5,
+        14.5
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        14.5,
+        14.5
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        37,
+        37
+      ],
+      "hotspot": [
+        18.5,
+        18.5
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        21,
+        21
+      ],
+      "hotspot": [
+        10.5,
+        10.5
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        26,
+        27
+      ],
+      "hotspot": [
+        11.63,
+        11.55
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        26,
+        27
+      ],
+      "hotspot": [
+        11.63,
+        11.55
+      ]
+    }
+  }
+}

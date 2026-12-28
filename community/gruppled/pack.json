@@ -1,0 +1,295 @@
+{
+  "format": 1,
+  "id": "gruppled",
+  "name": "Gruppled",
+  "author": "gruppler, 3zet",
+  "license": "GPL-2.0-only",
+  "source": "https://github.com/3zet/gruppled-svg",
+  "category": "playful",
+  "summary": "A dark drop with an eye that lights up to answer.",
+  "backdrop": {
+    "light": "#A6CF6A",
+    "dark": "#85A655"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        11,
+        24
+      ],
+      "hotspot": [
+        5.5,
+        12.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        24,
+        11
+      ],
+      "hotspot": [
+        12.0,
+        5.5
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg",
+        "busy-09.svg",
+        "busy-10.svg",
+        "busy-11.svg",
+        "busy-12.svg",
+        "busy-13.svg",
+        "busy-14.svg"
+      ],
+      "frameDuration": 0.05,
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg",
+        "wait-09.svg",
+        "wait-10.svg",
+        "wait-11.svg",
+        "wait-12.svg",
+        "wait-13.svg",
+        "wait-14.svg"
+      ],
+      "frameDuration": 0.05,
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        12.0,
+        12.0
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        13.5,
+        13.5
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        22,
+        27
+      ],
+      "hotspot": [
+        3.69,
+        3.12
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        30,
+        18
+      ],
+      "hotspot": [
+        15.0,
+        9.0
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        18,
+        30
+      ],
+      "hotspot": [
+        9.0,
+        15.0
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        12.0,
+        12.0
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        12.0,
+        12.0
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15.0,
+        15.0
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        12.0,
+        12.0
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        11.12,
+        11.12
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        11.12,
+        11.12
+      ]
+    }
+  }
+}

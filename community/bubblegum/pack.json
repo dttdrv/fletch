@@ -1,0 +1,288 @@
+{
+  "format": 1,
+  "id": "bubblegum",
+  "name": "Bubblegum",
+  "author": "Kenney, Fletch",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/cursor-pack-1",
+  "category": "playful",
+  "summary": "Fat pink arrow, soft pink hands, thick plum outline.",
+  "backdrop": {
+    "light": "#C9DDFB",
+    "dark": "#A1B1C9"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        26,
+        25
+      ],
+      "hotspot": [
+        4.89,
+        3.62
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        17,
+        31
+      ],
+      "hotspot": [
+        8.5,
+        15.5
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        31,
+        17
+      ],
+      "hotspot": [
+        15.5,
+        8.5
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        10.19,
+        3.86
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        29,
+        31
+      ],
+      "hotspot": [
+        14.5,
+        15.82
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        28,
+        26
+      ],
+      "hotspot": [
+        14.29,
+        13.14
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg"
+      ],
+      "frameDuration": 0.25,
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        4.45,
+        4.08
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg"
+      ],
+      "frameDuration": 0.25,
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        15.5,
+        15.5
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        32,
+        32
+      ],
+      "hotspot": [
+        16.0,
+        16.0
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        4.45,
+        4.08
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        27,
+        26
+      ],
+      "hotspot": [
+        4.53,
+        3.69
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        15.5,
+        15.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        29,
+        28
+      ],
+      "hotspot": [
+        4.42,
+        4.04
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        29,
+        28
+      ],
+      "hotspot": [
+        4.45,
+        3.68
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        4.78,
+        3.61
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        31,
+        18
+      ],
+      "hotspot": [
+        15.5,
+        9.0
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        18,
+        31
+      ],
+      "hotspot": [
+        9.0,
+        15.5
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        15.5,
+        15.5
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        15.5,
+        15.5
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        13.35,
+        13.35
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        13.35,
+        13.35
+      ]
+    }
+  }
+}

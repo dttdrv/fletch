@@ -44,7 +44,7 @@ struct ImportedPack {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         var files = files
         files["pack.json"] = try encoder.encode(manifest)
-        return Package(kind: .pack, files: files)
+        return Package(files: files)
     }
 
     static func read(_ url: URL, maximumBytes: Int) throws -> Data {

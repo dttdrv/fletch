@@ -7,24 +7,8 @@ struct MainView: View {
     @State private var isDropTarget = false
 
     var body: some View {
-        Group {
-            switch model.page {
-            case .cursors: CursorsView(model: model)
-            case .plugins: PluginsView(model: model)
-            case .discover: DiscoverView(model: model)
-            }
-        }
+        CursorsView(model: model)
         .frame(minWidth: 860, minHeight: 600)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Picker("Page", selection: $model.page) {
-                    ForEach(Page.allCases) { Text($0.title) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-        }
         .dropDestination(for: URL.self) { urls, _ in
             model.add(urls)
             return !urls.isEmpty

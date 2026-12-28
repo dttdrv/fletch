@@ -32,9 +32,6 @@ enum ArtCache {
         }
 
         var firstImage: NSImage { NSImage(cgImage: frames[0], size: size) }
-        var pointer: PluginPad.Content.Arrow {
-            .init(image: frames[0], size: size, hotspot: CGPoint(x: hotspot.x * size.width, y: hotspot.y * size.height))
-        }
     }
 
     enum Scale: Hashable {
@@ -68,20 +65,6 @@ enum ArtCache {
         }.value
         if let drawing { cache.setObject(drawing, forKey: request.key) }
         return drawing
-    }
-
-    /// For menus, which cannot wait.
-    static func menuImage(_ choice: Choice) -> NSImage? {
-        let request = Request(artID: choice.artID, role: .arrow, scale: .longestSide(14), density: 2)
-        guard let drawing = cached(request) ?? choice.artLoader(for: .arrow)().flatMap({ Drawing($0, scale: request.scale, density: 2) }) else { return nil }
-        cache.setObject(drawing, forKey: request.key)
-        return NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
-            drawing.firstImage.draw(in: CGRect(x: 9 - drawing.size.width / 2 + drawing.centering.width,
-                                               y: 9 - drawing.size.height / 2 + drawing.centering.height,
-                                               width: drawing.size.width, height: drawing.size.height),
-                                    from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-            return true
-        }
     }
 
     /// Call when packs change, because a folder can come back with other images.
@@ -192,13 +175,5 @@ extension Pack.Backdrop {
 
     private func cgColor(_ scheme: ColorScheme) -> CGColor {
         CGColor.hex(scheme == .dark ? dark : light) ?? CGColor(srgbRed: 0.5, green: 0.5, blue: 0.5, alpha: 1)
-    }
-}
-
-extension CGColor {
-    var hexText: String? {
-        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
-              let parts = converted(to: space, intent: .defaultIntent, options: nil)?.components, parts.count >= 3 else { return nil }
-        return "#" + parts.prefix(3).map { String(format: "%02X", Int((min(max($0, 0), 1) * 255).rounded())) }.joined()
     }
 }

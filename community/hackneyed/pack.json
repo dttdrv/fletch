@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "id": "hackneyed",
+  "name": "Hackneyed",
+  "author": "Richard Ferreira",
+  "license": "X11",
+  "source": "https://gitlab.com/Enthymeme/hackneyed-x11-cursors",
+  "category": "classic",
+  "summary": "The arrow and hourglass of old desktops, redrawn sharp.",
+  "backdrop": {
+    "light": "#008A8A",
+    "dark": "#006E6E"
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        19,
+        25
+      ],
+      "hotspot": [
+        3.2,
+        3.1
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        14,
+        24
+      ],
+      "hotspot": [
+        7.0,
+        12.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        24,
+        14
+      ],
+      "hotspot": [
+        12.0,
+        7.0
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        9.34,
+        3.47
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        24,
+        25
+      ],
+      "hotspot": [
+        12.72,
+        15.64
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        23,
+        21
+      ],
+      "hotspot": [
+        11.41,
+        11.41
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg",
+        "busy-09.svg",
+        "busy-10.svg",
+        "busy-11.svg",
+        "busy-12.svg",
+        "busy-13.svg",
+        "busy-14.svg",
+        "busy-15.svg",
+        "busy-16.svg"
+      ],
+      "frameDuration": 0.125,
+      "size": [
+        27,
+        26
+      ],
+      "hotspot": [
+        3.4,
+        4.03
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg",
+        "wait-09.svg",
+        "wait-10.svg",
+        "wait-11.svg",
+        "wait-12.svg",
+        "wait-13.svg",
+        "wait-14.svg",
+        "wait-15.svg",
+        "wait-16.svg"
+      ],
+      "frameDuration": 0.125,
+      "size": [
+        28,
+        27
+      ],
+      "hotspot": [
+        14.0,
+        13.5
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        23,
+        23
+      ],
+      "hotspot": [
+        11.5,
+        11.5
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        27,
+        25
+      ],
+      "hotspot": [
+        3.4,
+        3.1
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        27,
+        26
+      ],
+      "hotspot": [
+        3.44,
+        3.49
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        25,
+        25
+      ],
+      "hotspot": [
+        12.5,
+        12.5
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        3.4,
+        3.32
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        27,
+        25
+      ],
+      "hotspot": [
+        3.42,
+        3.1
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        27,
+        21
+      ],
+      "hotspot": [
+        13.5,
+        10.5
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        21,
+        27
+      ],
+      "hotspot": [
+        10.5,
+        13.5
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        21,
+        22
+      ],
+      "hotspot": [
+        10.5,
+        11.0
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11.0,
+        11.0
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13.0,
+        13.0
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        20,
+        20
+      ],
+      "hotspot": [
+        10.0,
+        10.0
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        24,
+        26
+      ],
+      "hotspot": [
+        10.26,
+        9.96
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        24,
+        26
+      ],
+      "hotspot": [
+        10.26,
+        9.96
+      ]
+    }
+  }
+}
