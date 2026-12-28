@@ -34,9 +34,10 @@ codesign --force --sign "${SIGN_IDENTITY:--}" ${SIGN_IDENTITY:+--options runtime
 codesign --verify --strict "$app"
 if [[ "${1:-}" != debug ]]; then
   ditto -c -k --keepParent "$app" dist/Fletch.zip
-  # the window of the disk image: its size, the icon's place and the background are in DS_Store
+  # the window of the disk image: its size, the places of the icons and the background are in DS_Store
   disk=$(mktemp -d)
   cp -R "$app" "$disk/"
+  ln -s /Applications "$disk/Applications"
   cp scripts/disk/DS_Store "$disk/.DS_Store"
   cp scripts/disk/background.tiff "$disk/.background.tiff"
   hdiutil create -quiet -ov -volname Fletch -srcfolder "$disk" -fs HFS+ -format UDZO dist/Fletch.dmg

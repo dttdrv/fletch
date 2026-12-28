@@ -55,6 +55,10 @@
   opens no system panels, and the installed app is quit normally before it is replaced.
 - **Fletch vanished while someone used it.** `/Applications/Fletch.app` was replaced under the open copy, and macOS ended that one half a
   minute later without a report. `install.sh` ends Fletch, waits until it is gone and only then replaces it. Do the same by hand.
+- **The published disk image had no background.** Its look was never seen in Finder, only the file link was checked. The cause was the
+  `pBBk` entry, see the publish-release skill. Look at a thing people will look at before it is published.
+- **The card with all cursors was removed, and the owner wanted it.** “The square takes too much space, remove it” was in a message about
+  cursors, and there was a pack called Square. Before removing a large part of the window, check what else the words can mean.
 - **The copy on the disk image stayed open after installing.** It called `terminate` from a main actor task, the same trap as after
   a login. Quit through `NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)`, everywhere.
 - **Right after a push, the app got the old gallery.** GitHub keeps the gzip copy of a file for 5 minutes, and only that one was

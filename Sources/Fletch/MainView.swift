@@ -18,7 +18,6 @@ struct MainView: View {
         .disabled(model.stage != .ready)
         .overlay { if showsWelcome { Welcome(model: model) { showsWelcome = false } } }
         .navigationTitle(showsWelcome ? "" : "Fletch")
-        .navigationSubtitle(showsWelcome ? "" : model.activeChoice.name)
         .toolbar {
             if !showsWelcome { ToolbarItem {
                 Button("Settings", systemImage: "gearshape") { model.showsSettings.toggle() }

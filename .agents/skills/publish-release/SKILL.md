@@ -23,9 +23,13 @@ The owner approves each release first. People get the newest release through `in
 
 ## The disk image
 
-`scripts/app.sh` makes `Fletch.dmg`. The look of its window is in `scripts/disk`: `background.tiff` (560 x 400 points, at 1x and 2x)
-and `DS_Store`, made once with [dmgbuild](https://github.com/dmgbuild/dmgbuild). To change the size, icon place or volume name, make
-a new image with dmgbuild and copy the `.DS_Store` out of it.
+`scripts/app.sh` makes `Fletch.dmg`. The look of its window is in `scripts/disk`: `background.tiff` (600 x 400 points, at 1x and 2x)
+and `DS_Store`, made once with [dmgbuild](https://github.com/dmgbuild/dmgbuild). To change the size, icon places or volume name, make
+a new image with dmgbuild and copy the `.DS_Store` out of it. It must have no `pBBk` entry, or Finder shows no background since macOS
+26.2. dmgbuild 1.6.7 leaves it out, older ones do not.
+
+Look at the window in Finder before publishing. Use another volume name for that, because Finder takes the background from any open
+disk with the same name. The path and status bars cover the lowest 56 points for people who turned them on.
 
 To test installing without touching `/Applications`, build a copy with another bundle identifier and target folder, put it on a
 disk image and open it from there. Check that the first copy quits, the new one opens, the disk is ejected, and that both also

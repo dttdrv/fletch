@@ -3,34 +3,25 @@ import ImagePlayground
 import ServiceManagement
 import SwiftUI
 
-/// Everything there is to choose from, and one field that finds and makes cursors.
+/// The pack in use, everything there is to choose from, and one field that finds and makes cursors.
 struct CursorsView: View {
     let model: AppModel
     @FocusState private var focus: Focus?
     /// Where the arrow keys are.
     @State private var marked: Choice.ID?
-    @State private var showsColors = false
 
     enum Focus { case field, packs }
 
     static let margin = 20.0
 
     var body: some View {
-        Packs(model: model, focus: $focus, marked: $marked)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 10) {
-                    if showsColors, let pack = model.activePack, pack.manifest.color != nil {
-                        ColorChoice(model: model, pack: pack)
-                            .padding(.horizontal, 14)
-                            .frame(height: 40)
-                            .floating()
-                            .transition(.scale(0.9, anchor: .bottomTrailing).combined(with: .offset(y: 12)).combined(with: .opacity))
-                    }
-                    FinderBar(model: model, focus: $focus, marked: $marked, showsColors: $showsColors).floating()
-                }
-                .padding(16)
-                .animation(Motion.settle, value: showsColors)
-            }
+        VStack(spacing: 0) {
+            Show(model: model, choice: model.activeChoice)
+                .padding(.horizontal, Self.margin)
+                .padding(.top, 4)
+            Packs(model: model, focus: $focus, marked: $marked)
+                .safeAreaInset(edge: .bottom, spacing: 0) { bar.padding(16) }
+        }
         .onChange(of: model.stage, initial: true) { if model.stage == .ready { focus = .field } }
         .onKeyPress(.escape) {
             guard model.isAdding || model.isSearching else { return .ignored }
@@ -38,14 +29,13 @@ struct CursorsView: View {
             return .handled
         }
     }
-}
 
-private extension View {
-    @ViewBuilder func floating() -> some View {
+    @ViewBuilder private var bar: some View {
+        let bar = FinderBar(model: model, focus: $focus, marked: $marked)
         if #available(macOS 26, *) {
-            glassEffect(.regular.interactive(), in: .capsule)
+            bar.glassEffect(.regular.interactive(), in: .capsule)
         } else {
-            background(.regularMaterial, in: .capsule).shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+            bar.background(.regularMaterial, in: .capsule).shadow(color: .black.opacity(0.2), radius: 12, y: 4)
         }
     }
 }
@@ -81,7 +71,6 @@ private struct FinderBar: View {
     @Bindable var model: AppModel
     @FocusState.Binding var focus: CursorsView.Focus?
     @Binding var marked: Choice.ID?
-    @Binding var showsColors: Bool
 
     var body: some View {
         HStack(spacing: 10) {
@@ -116,19 +105,6 @@ private struct FinderBar: View {
                 Button("Clear", systemImage: "xmark.circle.fill") { model.query = "" }
                     .foregroundStyle(.secondary)
             }
-            if let pack = model.activePack {
-                if let own = pack.manifest.color {
-                    Button { showsColors.toggle() } label: { ColorDot(color: PointerColor(pack.color ?? own)?.color ?? .gray, isOpen: showsColors) }
-                        .help("Color")
-                        .accessibilityLabel("Color of \(pack.manifest.name)")
-                        .transition(.scale(0.6).combined(with: .opacity))
-                } else if pack.isPicture {
-                    Button("Edit \(pack.manifest.name)", systemImage: "pencil") { model.edit(pack) }
-                        .font(.title3)
-                        .help("Edit \(pack.manifest.name)")
-                        .transition(.scale(0.6).combined(with: .opacity))
-                }
-            }
             Button("Choose a File", systemImage: "plus") { FilePicker.choose(for: model) }
                 .font(.title3)
                 .help("A picture, Windows cursors, a Mousecape cape or a ZIP file. You can also drop it on this window.")
@@ -140,28 +116,11 @@ private struct FinderBar: View {
         .frame(maxWidth: 520)
         .contentShape(.capsule)
         .onTapGesture { focus = .field }
-        .animation(Motion.settle, value: model.activePackID)
     }
 
     private func submit() {
         if model.isLink { model.addLink() } else if let first = model.found.first?.choices.first { model.use(first) }
         focus = .field
-    }
-}
-
-private struct ColorDot: View {
-    let color: Color
-    let isOpen: Bool
-
-    var body: some View {
-        Circle().fill(color)
-            .strokeBorder(.white.opacity(0.7), lineWidth: 1)
-            .frame(width: 16, height: 16)
-            .padding(3)
-            .overlay { Circle().strokeBorder(.secondary, lineWidth: 1.5).opacity(isOpen ? 1 : 0).scaleEffect(isOpen ? 1 : 0.7) }
-            .contentShape(.circle)
-            .animation(Motion.settle, value: isOpen)
-            .animation(Motion.answer, value: color)
     }
 }
 
@@ -375,7 +334,6 @@ private struct Tile: View {
     let selection: Namespace.ID
     let action: () -> Void
     @State private var isHovered = false
-    @State private var hops = 0
     @Environment(\.colorScheme) private var scheme
 
     private var showsColor: Bool { isHovered || isSelected || isMarked }
@@ -386,7 +344,6 @@ private struct Tile: View {
                 CursorImage(choice: choice, role: .arrow, scale: .longestSide(46))
                     .scaleEffect(isHovered ? 1.12 : 1)
                     .animation(Motion.settle, value: isHovered)
-                    .hops(hops, height: 16)
                     .frame(maxWidth: .infinity)
                     .frame(height: 104)
                     .background {
@@ -410,9 +367,7 @@ private struct Tile: View {
         .buttonStyle(PressStyle())
         .focusable(false)
         .onHover { isHovered = $0 }
-        .onChange(of: isSelected) { if isSelected { hops += 1 } }
         .tryCursor(choice, .arrow)
-        .help([choice.summary, choice.credit].compactMap(\.self).joined(separator: "\n"))
         .accessibilityLabel(choice.name)
         .accessibilityHint(choice.summary ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -424,6 +379,60 @@ struct PressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(Motion.answer, value: configuration.isPressed)
+    }
+}
+
+/// The pack in use, large. Pointing at any of its cursors puts it on the real pointer.
+private struct Show: View {
+    let model: AppModel
+    let choice: Choice
+    @State private var hops = 0
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 20) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(choice.name).font(.title.bold()).lineLimit(2)
+                if let summary = choice.summary { Text(summary).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+                if let credit = choice.credit { Text(credit).font(.caption).opacity(0.75).lineLimit(1) }
+                if case .installed(let pack) = choice {
+                    if pack.manifest.color != nil { ColorChoice(model: model, pack: pack).padding(.top, 8) }
+                    if pack.isPicture { Button("Edit…") { model.edit(pack) }.padding(.top, 8) }
+                }
+            }
+            .frame(width: 240, alignment: .leading)
+            CursorImage(choice: choice, role: .arrow, scale: .longestSide(84))
+                .hops(hops, height: 26)
+                .frame(width: 110, height: 140)
+                .tryCursor(choice, .arrow)
+                .accessibilityHidden(true)
+            others
+        }
+        .foregroundStyle(choice.backdrop.ink(scheme))
+        .padding(.horizontal, 24)
+        .frame(height: 196)
+        .background(choice.backdrop.color(scheme), in: .rect(cornerRadius: 20))
+        .animation(.easeOut(duration: 0.2), value: choice.id)
+        .onChange(of: choice.id) { hops += 1 }
+    }
+
+    /// As many as fit. The most common ones come first.
+    private var others: some View {
+        GeometryReader { proxy in
+            let columns = max(1, Int(proxy.size.width / 46)), rows = Int(proxy.size.height / 44)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: columns), spacing: 2) {
+                ForEach(choice.roles.filter { $0 != .arrow }.prefix(columns * rows), id: \.self) { role in
+                    CursorImage(choice: choice, role: role)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                        .contentShape(.rect)
+                        .tryCursor(choice, role)
+                        .help(role.title)
+                        .accessibilityLabel(role.title)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
     }
 }
 

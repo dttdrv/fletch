@@ -10,7 +10,7 @@ Fletch has 207 cursor packs, and you can make your own from any picture. The cur
 
 ## Install
 
-Download [Fletch.dmg](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.dmg), open it and double-click Fletch. It copies itself to your Applications folder.
+Download [Fletch.dmg](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.dmg), drag Fletch to Applications and open it.
 
 Fletch isn't notarized by Apple, so macOS will block it the first time. To allow it, go to System Settings > Privacy & Security, click Open Anyway, and open it again.
 
