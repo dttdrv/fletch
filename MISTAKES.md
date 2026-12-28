@@ -24,3 +24,8 @@
   that cursor on the pointer while Fletch is in front. Every check read the result afterwards, so only a recording showed it.
   Now only the arrow has the flag. After a change to `apply`, record the pointer with `screencapture -v -C` and look at the
   frames.
+- **Automated clicks for the demo landed in another app.** A game came to the front halfway through the recording, and an
+  earlier take showed a private window after Fletch closed. Before every click, check that Fletch is in front and stop if it is
+  not. Record on a display nobody uses, and delete a take that shows anything else.
+- **`sfltool dumpbtm` asked for a password and hung, twice.** The login item can be read from the log instead, see the
+  `publish-release` skill.
