@@ -14,5 +14,9 @@ The owner approves each release first. People get the newest release through `in
 4. Run the install line from `README.md`. For the first launch, delete the settings and the app before it. For an update,
    leave Fletch open.
 5. Check: the cursor is on, Fletch is under Login Items after a first launch, a pack from the gallery works, and closing
-   the window ends the process while the cursor stays.
+   the window ends the process while the cursor stays. `sfltool dumpbtm` asks the person at the Mac for a password, so read
+   the login item from the log: `log show --last 1m --predicate 'process == "backgroundtaskmanagementd"' | grep fletch`.
 6. Put the settings back with `defaults import`, and the login item as it was.
+
+If the window looks different, replace `docs/fletch.png` and `docs/demo.gif`. For the GIF, put a plain page of your own right
+behind Fletch: closing it brings the next app to the front, and that may show something private.
