@@ -3,7 +3,7 @@
 <p align="center">A Mac app for changing your cursor. Free and open source, for macOS 15 and later.</p>
 
 <p align="center">
-  <a href="https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/film.avif"><img src="docs/film.jpg" width="838" alt="Clip from the Fletch video showing different cursors"></picture></a>
+  <picture><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/film.avif"><img src="docs/film.jpg" width="838" alt="Different cursors made with Fletch"></picture>
 </p>
 
 Fletch has 207 cursor packs, and you can make your own from any picture. The cursor works in every app and stays on after you quit Fletch or restart your Mac.
@@ -49,5 +49,3 @@ To add a pack, see [CONTRIBUTING.md](CONTRIBUTING.md). To request one, [open an 
 ## License
 
 The app is [MIT](LICENSE) and the packs in `packs/` are CC0. Packs in `community/` keep their original licenses, which are included in each folder.
-
-Music in the [video](https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4): "Office Plants" by 1000 Handz (1000Handz.com), CC BY 4.0, edited. https://creativecommons.org/licenses/by/4.0/
