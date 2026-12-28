@@ -8,7 +8,7 @@ struct Shelf: Identifiable {
     static let categories = ["playful", "minimal", "classic"]
 
     let id: String
-    let choices: [Choice]
+    var choices: [Choice]
 }
 
 @MainActor @Observable
@@ -20,33 +20,58 @@ final class AppModel {
 
     var problem: String?
     var picture: PictureDraft?
+    var showsSettings = false
+    /// What someone is looking for: words, a color or a link.
+    var query = "" { didSet { if query != oldValue { search(after: oldValue) } } }
+    private(set) var found: [Shelf] = []
+    var shown: [Shelf] { isSearching ? found : shelves }
+    /// Something is on its way from a link or a file.
+    private(set) var isAdding = false
 
     private(set) var packs: [Pack] = []
     private(set) var online: [Gallery.Item] = []
-    private(set) var galleryProblem: String?
     /// The pack that is being downloaded.
     private(set) var busy: String?
 
     private(set) var activePackID: String?
     private(set) var pointerSize = SystemPointer.size
     private(set) var hasChosenColors = false
+    private var loginStatus = SMAppService.mainApp.status
     private var settingsSize = SystemPointer.settingsSize
     /// What was downloaded, to notice when the gallery has something newer.
-    private var checksums: [String: String]
+    private var checksums: [String: String] = [:]
+    /// The colors people gave to packs.
+    private var colors: [String: String] = [:]
+    private var chosenSize: ChosenSize?
 
     @ObservationIgnored private let library: Library
     @ObservationIgnored private let defaults = UserDefaults.standard
-    @ObservationIgnored private var chosenSize: ChosenSize?
+    /// The pictures from this session still have their background.
+    @ObservationIgnored private var drafts: [String: PictureDraft] = [:]
+    @ObservationIgnored private var adding: Task<Void, Never>?
     @ObservationIgnored private var applying: Task<Void, Never>?
     @ObservationIgnored private var downloading: Task<Void, Never>?
-    @ObservationIgnored private var samples: [String: Pack] = [:]
 
     init(library: Library) {
         self.library = library
+        online = library.gallery?.items ?? []
+        readChoices()
+        problem = reload().first
+        refresh()
+    }
+
+    private func readChoices() {
         activePackID = defaults.string(forKey: "activePack")
         checksums = defaults.stored("checksums") ?? [:]
         chosenSize = defaults.stored("pointerSize")
-        problem = reload().first
+        colors = defaults.stored("packColors") ?? [:]
+    }
+
+    /// Someone may come back from System Settings, or from another copy of Fletch that is open too. The last choice counts, so this
+    /// copy must not put its own back.
+    func comeBack() {
+        readChoices()
+        reload()
         refresh()
     }
 
@@ -63,10 +88,11 @@ final class AppModel {
         let catalog = bundled.map { (category: $0.manifest.category, choice: Choice.installed($0)) }
             + (gallery.filter { $0.isFeatured == true } + gallery.filter { $0.isFeatured != true })
                 .map { (category: $0.category, choice: installed[$0.id].map(Choice.installed) ?? .online($0)) }
-            // before the gallery has arrived, or after a pack has left it
+            // a pack can leave the gallery
             + added.map { (category: $0.manifest.category, choice: .installed($0)) }
         let own = catalog.filter { !Shelf.categories.contains($0.category ?? "") }.map(\.choice)
         var shelves = Shelf.categories.map { category in Shelf(id: category, choices: catalog.filter { $0.category == category }.map(\.choice)) }
+        shelves[0].choices.insert(.system, at: 0)
         if !own.isEmpty { shelves.insert(Shelf(id: "yours", choices: own), at: 0) }
         return shelves.filter { !$0.choices.isEmpty }
     }
@@ -81,45 +107,137 @@ final class AppModel {
     }
 
     func use(_ choice: Choice) {
-        downloading?.cancel()
+        stopDownloading()
         switch choice {
         case .system:
             applying?.cancel()
             attempt { try CursorServer.restore() }
             setActive(nil)
         case .installed(let pack):
-            guard let newer = online.first(where: { $0.id == pack.id && checksums[pack.id] != nil && checksums[pack.id] != $0.sha256 }) else { return use(pack) }
-            // the older copy still works without a connection
-            downloadAndUse(newer, orUse: pack)
+            use(pack)
+            // the older copy does until the newer one is here
+            if let newer = online.first(where: { $0.id == pack.id && checksums[pack.id] != nil && checksums[pack.id] != $0.sha256 }) { downloadAndUse(newer) }
         case .online(let item):
             downloadAndUse(item)
         }
     }
 
-    private func downloadAndUse(_ item: Gallery.Item, orUse older: Pack? = nil) {
+    // MARK: - search
+
+    /// A link that was pasted is fetched right away. Typing one ends with Return.
+    private func search(after old: String) {
+        if link != nil, query.count > old.count + 1 { return addLink() }
+        found = link == nil ? results(for: query) : []
+    }
+
+    var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Short enough for a label, also when someone pastes a whole page.
+    var queryLabel: String { query.count > 60 ? query.prefix(60) + "…" : query }
+
+    private var link: URL? { Self.link(in: query) }
+
+    private static func link(in text: String) -> URL? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.wholeMatch(of: /(?i)https?:\/\/[^\s\/]+\.\S+/) != nil else { return nil }
+        return URL(string: text)
+    }
+    var isLink: Bool { link != nil }
+
+    func addLink() {
+        guard let link else { return }
+        query = ""
+        add([link])
+    }
+
+    private func results(for query: String) -> [Shelf] {
+        let wanted = Self.words(in: query)
+        guard let last = wanted.last else { return [] }
+        let everything = shelves.flatMap { shelf in
+            shelf.choices.map { (choice: $0, name: $0.name.lowercased(), words: Self.words(in: [$0.name, shelf.id, $0.summary ?? "", $0.credit ?? ""].joined(separator: " "))) }
+        }
+        let color = PointerColor(query)
+        let painted = color.map { color in everything.compactMap { $0.choice.painted(color.hex) } } ?? []
+
+        let matches = everything.filter { entry in wanted.allSatisfy { word in entry.name.contains(word) || entry.words.contains { $0.hasPrefix(word) } } }
+        // “cat” is a cat before it is Catppuccin, and “pizza” is Pizza before it is Slice Of Pizza
+        let whole = matches.filter { $0.words.contains(last) }, begun = matches.filter { !$0.words.contains(last) }
+        var cursors = [whole, begun].flatMap { group in
+            group.filter { $0.name.contains(last) }.sorted { $0.name.count < $1.name.count } + group.filter { !$0.name.contains(last) }
+        }
+        if cursors.isEmpty, painted.isEmpty, last.count > 2 {
+            // “dessert” is close to “chocolate”
+            cursors = everything.compactMap { entry in Meaning.distance(from: last, to: entry.choice.name + ". " + (entry.choice.summary ?? "")).map { (entry, $0) } }
+                .sorted { $0.1 < $1.1 }.map(\.0)
+        }
+        var shown = Set(painted.map(\.id))
+        return [Shelf(id: color?.name ?? "", choices: painted),
+                Shelf(id: "cursors", choices: cursors.map(\.choice).filter { shown.insert($0.id).inserted })].filter { !$0.choices.isEmpty }
+    }
+
+    private static func words(in text: String) -> [String] { text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+
+    // MARK: - color
+
+    /// Nil brings the pack's own color back.
+    func setColor(_ hex: String?, of pack: Pack) {
+        paint(pack.id, hex)
+        guard activePackID == pack.id, let pack = activePack else { return }
+        // the color picker sends many on the way
+        apply(pack, after: .milliseconds(60)) {}
+    }
+
+    private func paint(_ id: String, _ hex: String?) {
+        colors[id] = hex
+        defaults.store(colors, "packColors")
+        if let place = packs.firstIndex(where: { $0.id == id }) { packs[place].color = hex }
+    }
+
+    // MARK: - keeping it
+
+    private func stopDownloading() {
+        downloading?.cancel()
+        busy = nil
+    }
+
+    private func downloadAndUse(_ item: Gallery.Item) {
+        busy = item.id
         downloading = Task {
+            // after a cancel it says what is downloading next
+            defer { if !Task.isCancelled { busy = nil } }
             do {
-                busy = item.id
-                defer { if busy == item.id { busy = nil } }
                 let package = try await Gallery.package(for: item, from: Self.galleryURL)
                 try Task.checkCancellation()
-                try library.add(package)
+                try await install(package)
                 checksums[item.id] = item.sha256
+                if let paint = item.paint { colors[item.id] = paint }
+                defaults.store(colors, "packColors")
                 defaults.store(checksums, "checksums")
                 reload()
+                try Task.checkCancellation()
                 if let pack = packs.first(where: { $0.id == item.id }) { use(pack) }
             } catch {
                 // someone who has clicked on another pack meanwhile does not wait for this one
-                guard !Task.isCancelled else { return }
-                if let older { use(older) } else { problem = error.localizedDescription }
+                if !Task.isCancelled, !packs.contains(where: { $0.id == item.id }) { problem = error.localizedDescription }
             }
         }
     }
 
-    /// Waits until the last click has reached the pointer.
+    /// Waits until the last click has reached the pointer, but not for a server or a file that does not answer.
     func finishChanges() async {
-        await downloading?.value
-        await applying?.value
+        let (end, continuation) = AsyncStream<Never>.makeStream()
+        let limit = Task {
+            try await Task.sleep(for: .seconds(10))
+            continuation.finish()
+        }
+        Task {
+            await adding?.value
+            await downloading?.value
+            await applying?.value
+            continuation.finish()
+        }
+        for await _ in end {}
+        limit.cancel()
     }
 
     /// Puts the pack back after a login. macOS may still set up its own pointer in the first moments, so this looks again for a while.
@@ -134,6 +252,7 @@ final class AppModel {
     /// Follows System Settings and puts the pack back when macOS has dropped it, as it does at logout.
     func refresh() {
         settingsSize = SystemPointer.settingsSize
+        loginStatus = SMAppService.mainApp.status
         if let chosenSize {
             // someone who moves the slider in System Settings wants that size
             if abs(chosenSize.settingsSize - settingsSize) > 0.001 { followSettingsSize() }
@@ -150,18 +269,21 @@ final class AppModel {
     }
 
     private func use(_ pack: Pack) {
+        if pack.color != colors[pack.id] { paint(pack.id, pack.color) }
         setActive(pack.id)
         apply(pack) { self.setActive(nil) }
     }
 
-    private func apply(_ pack: Pack, orElse giveUp: @escaping () -> Void) {
+    private func apply(_ pack: Pack, after delay: Duration = .zero, orElse giveUp: @escaping () -> Void) {
         applying?.cancel()
         let pointerSize = pointerSize
         applying = Task {
             do {
-                let drawn = try await Task.detached(priority: .userInitiated) { try CursorServer.prepare(pack, pointerSize: pointerSize) }.value
+                try await Task.sleep(for: delay)
+                let drawn = try await CursorServer.prepare(pack, pointerSize: pointerSize)
                 guard !Task.isCancelled else { return }
                 try CursorServer.apply(drawn)
+            } catch is CancellationError {
             } catch {
                 giveUp()
                 problem = error.localizedDescription
@@ -172,21 +294,26 @@ final class AppModel {
     private func setActive(_ id: String?) {
         activePackID = id
         defaults.set(id, forKey: "activePack")
-        returnsAtLogin(id != nil)
+        updateLoginItem()
     }
 
-    /// macOS drops custom cursors at logout. Fletch then opens for a moment at the next login, without a window.
-    private func returnsAtLogin(_ isNeeded: Bool) {
-        guard Installation.isInApplications else { return }
+    /// macOS drops custom cursors and the size at logout. Fletch then opens for a moment at the next login, without a window.
+    private var needsLogin: Bool { Installation.isInApplications && (activePackID != nil || chosenSize != nil) }
+
+    private func updateLoginItem() {
         let login = SMAppService.mainApp
-        switch (login.status, isNeeded) {
-        // turned off in System Settings, and it stays that way
+        switch (login.status, needsLogin) {
+        // turned off in System Settings. Only the person at the Mac can allow it again.
         case (.requiresApproval, true), (.enabled, true): break
         case (_, true): attempt { try login.register() }
-        case (.enabled, false), (.requiresApproval, false): attempt { try login.unregister() }
+        case (.enabled, false), (.requiresApproval, false):
+            if Installation.isInApplications { attempt { try login.unregister() } }
         case (_, false): break
         }
+        loginStatus = login.status
     }
+
+    var isBlockedAtLogin: Bool { needsLogin && loginStatus == .requiresApproval }
 
     // MARK: - size
 
@@ -199,6 +326,15 @@ final class AppModel {
 
     func finishPointerSize() {
         defaults.store(chosenSize, "pointerSize")
+        updateLoginItem()
+        refresh()
+    }
+
+    var hasOwnSize: Bool { chosenSize != nil }
+
+    func useSystemSize() {
+        followSettingsSize()
+        // a larger pointer can need the pack drawn sharper
         refresh()
     }
 
@@ -207,70 +343,82 @@ final class AppModel {
         pointerSize = SystemPointer.size
         chosenSize = nil
         defaults.store(chosenSize, "pointerSize")
+        updateLoginItem()
     }
 
     // MARK: - gallery
 
+    /// The packs on this Mac and the last list still work without a connection.
     func refreshGallery() async {
-        do {
-            online = try await Gallery.fetch(from: Self.galleryURL).items
-            galleryProblem = nil
-        } catch {
-            galleryProblem = error.localizedDescription
-        }
-    }
-
-    /// All the cursors of an online pack, to look at before using it.
-    func sample(of choice: Choice) async -> Pack? {
-        guard case .online(let item) = choice else { return nil }
-        if let sample = samples[item.sha256] { return sample }
-        let folder = FileManager.default.temporaryDirectory.appending(path: "samples")
-        let sample = try? await Pack(folder: Gallery.package(for: item, from: Self.galleryURL).install(into: folder))
-        samples[item.sha256] = sample
-        return sample
+        guard let gallery = try? await Gallery.fetch(from: Self.galleryURL, keepingIn: library.galleryFile) else { return }
+        online = gallery.items
     }
 
     // MARK: - adding and removing
 
-    /// Takes whatever was dropped or opened and works out what it is.
+    /// Takes whatever was dropped, opened or linked to and puts it on the pointer. There is nothing to fill in first.
     func add(_ urls: [URL]) {
-        var windows: [URL] = []
-        attempt {
-            for url in urls {
-                switch url.pathExtension.lowercased() {
-                case "fletch": try finishAdding(Package(archive: Data(contentsOf: url)))
-                case "cape": try finishAdding(CapeImport.package(from: url))
-                case "cur", "ani", "inf": windows.append(url)
-                default:
-                    if (try url.resourceValues(forKeys: [.isDirectoryKey])).isDirectory == true {
-                        let names = try FileManager.default.contentsOfDirectory(atPath: url.path)
-                        if names.contains(Package.manifestName) {
-                            try finishAdding(Package(folder: url))
-                        } else {
-                            windows.append(url)
-                        }
-                    } else {
-                        picture = try PictureDraft(url)
-                    }
-                }
+        add { try await Arrival.read(urls) }
+    }
+
+    private func add(_ read: @escaping @Sendable () async throws -> [Arrival]) {
+        stopAdding()
+        isAdding = true
+        adding = Task {
+            defer { if !Task.isCancelled { isAdding = false } }
+            do {
+                let arrivals = try await read()
+                try Task.checkCancellation()
+                for arrival in arrivals { try await finishAdding(arrival) }
+            } catch {
+                if !Task.isCancelled { problem = error.localizedDescription }
             }
-            if !windows.isEmpty { try finishAdding(WindowsImport.package(from: windows)) }
         }
     }
 
-    func add(_ draft: PictureDraft) {
-        attempt {
-            try finishAdding(draft.package())
-            picture = nil
-        }
+    func stopAdding() {
+        adding?.cancel()
+        isAdding = false
     }
+
+    /// Returns false for ordinary text, which belongs in the search field.
+    func paste() -> Bool {
+        let board = NSPasteboard.general
+        if let files = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !files.isEmpty {
+            add(files)
+        } else if let type = board.types?.first(where: { NSImage.imageTypes.contains($0.rawValue) }), let picture = board.data(forType: type),
+                  // Word and Numbers add a picture of the text, and browsers add the address of the picture
+                  board.string(forType: .string).map({ Self.link(in: $0) != nil }) ?? true {
+            add {
+                guard !VectorUses.areTooMany(in: picture), let image = NSImage(data: picture) else { throw FletchError("The picture you copied cannot be read.") }
+                return [try Arrival(PictureDraft(image, name: "Pasted Picture"))]
+            }
+        } else {
+            return false
+        }
+        return true
+    }
+
+    /// For when no text field is there to take it.
+    func searchPastedText() {
+        if let text = NSPasteboard.general.string(forType: .string) { query = text }
+    }
+
+    func add(_ draft: PictureDraft) {
+        picture = nil
+        add { [try Arrival(draft)] }
+    }
+
+    func edit(_ pack: Pack) { picture = drafts[pack.id] ?? PictureDraft(pack) }
 
     func canRemove(_ folder: URL) -> Bool { library.canRemove(folder) }
 
     func remove(_ pack: Pack) {
         if activePackID == pack.id { use(.system) }
         attempt { try library.remove(pack.folder) }
+        paint(pack.id, nil)
         checksums[pack.id] = nil
+        drafts[pack.id] = nil
         defaults.store(checksums, "checksums")
         reload()
     }
@@ -279,9 +427,19 @@ final class AppModel {
         attempt { try Package(folder: pack.folder).archive().write(to: url) }
     }
 
-    private func finishAdding(_ package: Package) throws {
-        let folder = try library.add(package)
+    /// Checking and writing a large pack takes a second or more, so the window does not wait for it.
+    @discardableResult
+    private func install(_ package: Package) async throws -> URL {
+        try await Task.detached(priority: .userInitiated) { [library] in try library.add(package) }.value
+    }
+
+    private func finishAdding(_ arrival: Arrival) async throws {
+        // this came later than a click that is still waiting for its download
+        stopDownloading()
+        let folder = try await install(arrival.package)
+        drafts[folder.lastPathComponent] = arrival.draft
         reload()
+        try Task.checkCancellation()
         // someone who just added something wants to see it
         if let pack = packs.first(where: { $0.id == folder.lastPathComponent }) { use(pack) }
     }
@@ -290,8 +448,11 @@ final class AppModel {
     @discardableResult
     private func reload() -> [String] {
         let contents = library.load()
-        packs = contents.packs
-        ArtCache.clear()
+        packs = contents.packs.map { pack in
+            var pack = pack
+            pack.color = pack.manifest.color == nil ? nil : colors[pack.id]
+            return pack
+        }
         return contents.problems
     }
 

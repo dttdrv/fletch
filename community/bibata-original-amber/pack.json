@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/ful1e5/Bibata_Cursor",
   "category": "playful",
+  "color": "#FF8300",
   "summary": "Sharp orange shapes with a white outline.",
   "backdrop": {
     "light": "#1F4E79",
@@ -187,6 +188,17 @@
       "hotspot": [
         11.0,
         11.0
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        18,
+        23
+      ],
+      "hotspot": [
+        4.48,
+        3.87
       ]
     },
     "context-menu": {

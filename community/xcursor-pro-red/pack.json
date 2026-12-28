@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/ful1e5/XCursor-pro",
   "category": "minimal",
+  "color": "#FF0000",
   "summary": "Signal red with a white edge. Hard to lose.",
   "backdrop": {
     "light": "#23344E",
@@ -192,6 +193,17 @@
     },
     "not-allowed": {
       "image": "not-allowed.svg",
+      "size": [
+        22,
+        25
+      ],
+      "hotspot": [
+        3.34,
+        3.51
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
       "size": [
         22,
         25

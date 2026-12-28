@@ -4,6 +4,7 @@
   "name": "Pixel",
   "summary": "Black and white pixels with one pink.",
   "category": "playful",
+  "color": "#FFFFFF",
   "backdrop": {
     "light": "#35B57A",
     "dark": "#2A9162"

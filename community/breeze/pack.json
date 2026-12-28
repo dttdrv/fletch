@@ -199,6 +199,17 @@
         13.0
       ]
     },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        28,
+        30
+      ],
+      "hotspot": [
+        4.16,
+        4.38
+      ]
+    },
     "context-menu": {
       "image": "context-menu.svg",
       "size": [

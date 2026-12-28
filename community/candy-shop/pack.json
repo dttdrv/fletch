@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "id": "candy-shop",
+  "name": "Candy Shop",
+  "author": "Twemoji contributors, Fletch",
+  "license": "CC-BY-4.0",
+  "source": "https://github.com/jdecked/twemoji",
+  "category": "playful",
+  "summary": "A lollipop, held by the sweet end.",
+  "backdrop": {
+    "light": "#BDEFF5",
+    "dark": "#7FA6AB"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        27,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        24,
+        25
+      ],
+      "hotspot": [
+        10,
+        3
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        12,
+        26
+      ],
+      "hotspot": [
+        6,
+        13
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        26,
+        12
+      ],
+      "hotspot": [
+        13,
+        6
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        27,
+        28
+      ],
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        23,
+        19
+      ],
+      "hotspot": [
+        13,
+        9
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg",
+        "busy-09.svg",
+        "busy-10.svg",
+        "busy-11.svg",
+        "busy-12.svg"
+      ],
+      "frameDuration": 0.07,
+      "size": [
+        34,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg",
+        "wait-09.svg",
+        "wait-10.svg",
+        "wait-11.svg",
+        "wait-12.svg"
+      ],
+      "frameDuration": 0.07,
+      "size": [
+        32,
+        32
+      ],
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        33,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        33,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        33,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        33,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        33,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        33,
+        28
+      ],
+      "hotspot": [
+        4,
+        3
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        30,
+        16
+      ],
+      "hotspot": [
+        15,
+        8
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        16,
+        30
+      ],
+      "hotspot": [
+        8,
+        15
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        17,
+        17
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        28,
+        28
+      ],
+      "hotspot": [
+        11,
+        11
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        28,
+        28
+      ],
+      "hotspot": [
+        11,
+        11
+      ]
+    }
+  }
+}

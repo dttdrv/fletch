@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/ful1e5/Bibata_Cursor",
   "category": "minimal",
+  "color": "#000000",
   "summary": "Black with round corners.",
   "backdrop": {
     "light": "#FF8FA8",
@@ -187,6 +188,17 @@
       "hotspot": [
         11.0,
         11.0
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        20,
+        23
+      ],
+      "hotspot": [
+        4.38,
+        3.75
       ]
     },
     "context-menu": {

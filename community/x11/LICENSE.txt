@@ -1,6 +1,0 @@
-Converted from https://gitlab.freedesktop.org/xorg/font/cursor-misc, commit 73b2095391d5bcf326c903946de48d0710daa169, to the Fletch pack format, December 2026.
-The busy, copy and alias cursors put two of the original glyphs together, and the vertical text cursor is a turned one.
-
-The license in that repository, in full:
-
-"These ""glyphs"" are unencumbered"

@@ -1,4 +1,4 @@
-Converted from https://github.com/yeyushengfan258/Future-cursors, commit 587c14d2f5bd2dc34095a4efbb1a729eb72a1d36, to the Fletch pack format, December 2026.
+Converted from https://github.com/yeyushengfan258/Future-cursors, commit 587c14d2f5bd2dc34095a4efbb1a729eb72a1d36, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright yeyushengfan258 and contributors. Based on Capitaine cursors by Keefer Rourke.
 
 GNU GENERAL PUBLIC LICENSE

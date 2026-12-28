@@ -6,6 +6,7 @@
   "license": "LGPL-3.0-or-later",
   "source": "https://github.com/ful1e5/notwaita-cursor",
   "category": "minimal",
+  "color": "#FFFFFF",
   "summary": "The GNOME arrow and hands in white.",
   "backdrop": {
     "light": "#2F8F6B",
@@ -191,6 +192,17 @@
       "hotspot": [
         11.5,
         11.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        25,
+        27
+      ],
+      "hotspot": [
+        3.71,
+        4.79
       ]
     },
     "context-menu": {

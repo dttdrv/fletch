@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/ful1e5/fuchsia-cursor",
   "category": "playful",
+  "color": "#E11C79",
   "summary": "A pink drop from Fuchsia OS.",
   "backdrop": {
     "light": "#7BE0C0",
@@ -191,6 +192,17 @@
       "hotspot": [
         3.21,
         3.19
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        21,
+        21
+      ],
+      "hotspot": [
+        3.23,
+        3.23
       ]
     },
     "context-menu": {

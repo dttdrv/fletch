@@ -8,7 +8,14 @@ struct MainView: View {
 
     var body: some View {
         CursorsView(model: model)
-        .frame(minWidth: 860, minHeight: 600)
+        .frame(minWidth: 640, minHeight: 540)
+        .toolbar {
+            ToolbarItem {
+                Button("Settings", systemImage: "gearshape") { model.showsSettings.toggle() }
+                    .help("Settings")
+                    .popover(isPresented: $model.showsSettings, arrowEdge: .bottom) { SettingsView(model: model) }
+            }
+        }
         .dropDestination(for: URL.self) { urls, _ in
             model.add(urls)
             return !urls.isEmpty
@@ -33,8 +40,8 @@ enum FilePicker {
     /// Anything that can become a cursor. The model works out what it is.
     static func choose(for model: AppModel) {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image] + ["fletch", "cur", "ani", "cape"].compactMap { UTType(filenameExtension: $0) }
-        panel.message = "Choose a picture, or cursor files from Windows or Mousecape."
+        panel.allowedContentTypes = [.image] + ["fletch", "cur", "ani", "cape", "zip"].compactMap { UTType(filenameExtension: $0) }
+        panel.message = "Choose a picture, or cursor files from Windows or Mousecape. ZIP files work too."
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         if panel.runModal() == .OK { model.add(panel.urls) }

@@ -6,6 +6,7 @@
   "license": "GPL-2.0-only",
   "source": "https://github.com/varlesh/volantes-cursors",
   "category": "minimal",
+  "color": "#232627",
   "summary": "A swept back arrow in near black.",
   "backdrop": {
     "light": "#F29A3F",
@@ -175,6 +176,17 @@
       "hotspot": [
         12.0,
         12.0
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        3.93,
+        4.92
       ]
     },
     "context-menu": {

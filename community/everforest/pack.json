@@ -6,6 +6,7 @@
   "license": "CC-BY-SA-4.0",
   "source": "https://github.com/talwat/everforest-cursors",
   "category": "minimal",
+  "color": "#D3C6AA",
   "summary": "Warm paper arrows with pastel badges in the Everforest colors.",
   "backdrop": {
     "light": "#7FA88B",
@@ -197,6 +198,17 @@
       "hotspot": [
         11.5,
         11.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        3.62,
+        3.54
       ]
     },
     "context-menu": {

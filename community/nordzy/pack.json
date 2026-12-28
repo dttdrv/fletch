@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/guillaumeboehm/Nordzy-cursors",
   "category": "minimal",
+  "color": "#2E3440",
   "summary": "A slim arrow in the Nord colors.",
   "backdrop": {
     "light": "#7CC0D4",
@@ -183,6 +184,17 @@
       "hotspot": [
         12.0,
         12.0
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        26,
+        27
+      ],
+      "hotspot": [
+        4.09,
+        3.72
       ]
     },
     "context-menu": {

@@ -13,6 +13,8 @@ public struct Pack: Identifiable, Sendable {
         public var category: String?
         public var backdrop: Backdrop?
         public var shadow: Shadow?
+        /// The color in the SVG files that people may change.
+        public var color: String?
         public var cursors: [CursorRole: Cursor]
 
         public init(id: String, name: String, author: String, summary: String? = nil, backdrop: Backdrop? = nil,
@@ -69,10 +71,19 @@ public struct Pack: Identifiable, Sendable {
 
     public let manifest: Manifest
     public let folder: URL
+    /// Changes when the pack is saved again.
+    public let saved: Date?
     public var id: String { manifest.id }
+    /// Replaces `manifest.color`.
+    public var color: String?
+
+    public var backdrop: Backdrop? { Backdrop(color) ?? manifest.backdrop }
+    /// Made from one picture in Fletch. Builds before 0.3 also made them from emoji.
+    public var isPicture: Bool { ["picture-", "emoji-"].contains { id.hasPrefix($0) } }
 
     public init(folder: URL) throws {
         self.folder = folder
+        saved = try? folder.appending(path: Package.manifestName).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
         do {
             manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: folder.appending(path: "pack.json")))
         } catch {
@@ -81,20 +92,35 @@ public struct Pack: Identifiable, Sendable {
         guard manifest.format == 1 else { throw FletchError("“\(manifest.name)” needs a newer version of Fletch.") }
         try Package.check(id: manifest.id)
         guard manifest.cursors[.arrow] != nil else { throw FletchError("“\(manifest.name)” has no arrow.") }
-        for (role, cursor) in manifest.cursors { try check(cursor, role: role) }
+        guard manifest.color.map({ CGColor.hex($0) != nil }) ?? true else { throw FletchError("“\(manifest.name)” has a color that is not like #1A2B3C.") }
+        let files = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+        for (role, cursor) in manifest.cursors { try check(cursor, role: role, files: files) }
+    }
+
+    /// A pack for everyone has every cursor, so the pointer never falls back to the Mac's own.
+    public func requireEveryCursor() throws {
+        let missing = CursorRole.allCases.filter { manifest.cursors[$0] == nil }
+        guard missing.isEmpty else {
+            throw FletchError("“\(manifest.name)” cannot be in the gallery without these cursors: \(missing.map(\.rawValue).joined(separator: ", ")).")
+        }
     }
 
     public func art(for role: CursorRole) throws -> CursorArt? {
         guard let cursor = manifest.cursors[role] else { return nil }
+        func read(_ name: String) throws -> Data { try Data(contentsOf: folder.appending(path: name)) }
+        let recolor = Recolor(from: manifest.color, to: color)
         return try CursorArt(
-            frames: cursor.files.map { try Data(contentsOf: folder.appending(path: $0)) },
+            frames: cursor.files.map { name in
+                let data = try read(name)
+                return name.hasSuffix(".svg") ? recolor?(data) ?? data : data
+            },
             frameDuration: cursor.frameDuration ?? 0,
             size: CGSize(width: cursor.size[0], height: cursor.size[1]),
             hotspot: CGPoint(x: cursor.hotspot[0], y: cursor.hotspot[1]),
             shadow: manifest.shadow)
     }
 
-    private func check(_ cursor: Cursor, role: CursorRole) throws {
+    private func check(_ cursor: Cursor, role: CursorRole, files: Set<String>) throws {
         let label = "“\(manifest.name)”, \(role.title.lowercased())"
         guard cursor.size.count == 2, cursor.hotspot.count == 2,
               cursor.size.allSatisfy({ (1...Self.maximumSize).contains($0) }) else {
@@ -110,9 +136,8 @@ public struct Pack: Identifiable, Sendable {
             throw FletchError("\(label): an animation needs a frame duration.")
         }
         for name in cursor.files {
-            guard !name.contains("/"), let data = try? Data(contentsOf: folder.appending(path: name)), NSImage(data: data) != nil else {
-                throw FletchError("\(label): “\(name)” is missing or cannot be read.")
-            }
+            // `Package` has looked at the image itself, once, before the pack came here
+            guard files.contains(name) else { throw FletchError("\(label): “\(name)” is missing.") }
         }
     }
 }

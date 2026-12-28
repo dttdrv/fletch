@@ -1,0 +1,302 @@
+{
+  "format": 1,
+  "id": "spooky",
+  "name": "Spooky",
+  "author": "Microsoft, Fletch",
+  "license": "MIT",
+  "source": "https://github.com/microsoft/fluentui-emoji",
+  "category": "playful",
+  "summary": "Candy corn for the pointer, a ghost on every link and a grinning pumpkin to wait with.",
+  "backdrop": {
+    "light": "#4B2A73",
+    "dark": "#2E1849"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "link": {
+      "image": "link.png",
+      "size": [
+        29,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        17,
+        28
+      ],
+      "hotspot": [
+        8.5,
+        14.0
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        28,
+        17
+      ],
+      "hotspot": [
+        14.0,
+        8.5
+      ]
+    },
+    "grab": {
+      "image": "grab.png",
+      "size": [
+        28,
+        28
+      ],
+      "hotspot": [
+        14,
+        14
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.png",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.png",
+        "busy-02.png",
+        "busy-03.png",
+        "busy-04.png",
+        "busy-05.png",
+        "busy-06.png",
+        "busy-07.png",
+        "busy-08.png",
+        "busy-09.png",
+        "busy-10.png",
+        "busy-11.png",
+        "busy-12.png"
+      ],
+      "frameDuration": 0.07,
+      "size": [
+        29,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.png",
+        "wait-02.png",
+        "wait-03.png",
+        "wait-04.png",
+        "wait-05.png",
+        "wait-06.png",
+        "wait-07.png",
+        "wait-08.png",
+        "wait-09.png",
+        "wait-10.png",
+        "wait-11.png",
+        "wait-12.png"
+      ],
+      "frameDuration": 0.07,
+      "size": [
+        34,
+        31
+      ],
+      "hotspot": [
+        17,
+        15
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        32,
+        32
+      ],
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "copy": {
+      "image": "copy.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "alias": {
+      "image": "alias.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "remove": {
+      "image": "remove.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "help": {
+      "image": "help.png",
+      "size": [
+        27,
+        32
+      ],
+      "hotspot": [
+        2,
+        2
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15.0,
+        15.0
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15.0,
+        15.0
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15.0,
+        15.0
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15.0,
+        15.0
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        32,
+        32
+      ],
+      "hotspot": [
+        16,
+        16
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        26,
+        26
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.png",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.png",
+      "size": [
+        31,
+        31
+      ],
+      "hotspot": [
+        13,
+        13
+      ]
+    }
+  }
+}

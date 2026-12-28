@@ -1,57 +1,275 @@
 import FletchCore
+import ImagePlayground
+import ServiceManagement
 import SwiftUI
 
+/// The pack in use, everything there is to choose from, and one field that finds and makes cursors.
 struct CursorsView: View {
     let model: AppModel
-    /// The one under the pointer. It takes over the top of the window until the pointer leaves.
-    @State private var tried: Choice?
+    @FocusState private var focus: Focus?
+    /// Where the arrow keys are.
+    @State private var marked: Choice.ID?
+
+    enum Focus { case field, packs }
+
+    static let margin = 20.0
 
     var body: some View {
         VStack(spacing: 0) {
-            Stage(model: model, shown: tried ?? model.activeChoice)
-            OptionsBar(model: model)
-            Divider()
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 32) {
-                    ForEach(Array(model.shelves.enumerated()), id: \.element.id) { index, shelf in
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text(shelf.id.capitalized).font(.title2.bold())
-                            LazyVGrid(columns: Tile.columns, spacing: 20) {
-                                if index == 0 { tile(.system) }
-                                ForEach(shelf.choices, content: tile)
+            Show(model: model, choice: model.activeChoice)
+                .padding(.horizontal, Self.margin)
+                .padding(.top, 4)
+            Packs(model: model, focus: $focus, marked: $marked)
+                .safeAreaInset(edge: .bottom, spacing: 0) { bar.padding(16) }
+        }
+        .onAppear { focus = .field }
+        .onKeyPress(.escape) {
+            guard model.isAdding || model.isSearching else { return .ignored }
+            if model.isAdding { model.stopAdding() } else { model.query = "" }
+            return .handled
+        }
+    }
+
+    @ViewBuilder private var bar: some View {
+        let bar = FinderBar(model: model, focus: $focus, marked: $marked)
+        if #available(macOS 26, *) {
+            bar.glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            bar.background(.regularMaterial, in: .capsule).shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+        }
+    }
+}
+
+/// Lets the list melt away at the top and under the bar. The system's own effect ends in a visible line.
+private enum SoftEdge {
+    static let top = 28.0, bottom = 96.0, bar = 76.0
+
+    static var mask: some View {
+        VStack(spacing: 0) {
+            fade(from: .top).frame(height: top)
+            Color.black
+            fade(from: .bottom).frame(height: bottom)
+        }
+        .ignoresSafeArea()
+    }
+
+    private static func fade(from edge: UnitPoint) -> LinearGradient {
+        // eased at both ends, a straight ramp shows where it starts
+        let stops = stride(from: 0.0, through: 1, by: 0.125).map { Gradient.Stop(color: .black.opacity($0 * $0 * (3 - 2 * $0)), location: $0) }
+        return LinearGradient(stops: stops, startPoint: edge, endPoint: edge == .top ? .bottom : .top)
+    }
+
+    /// Starts where a tile is half gone, so one that can still be picked stays sharp. `height` ends above the bar.
+    static func blur(at y: Double, in height: Double) -> Double {
+        let depth = max(1 - y / (1.5 * top), 1 - (height + bar - y) / bottom, 0)
+        return 8 * depth * depth
+    }
+}
+
+/// Finds a cursor, or makes one from a color, a picture or a link.
+private struct FinderBar: View {
+    @Bindable var model: AppModel
+    @FocusState.Binding var focus: CursorsView.Focus?
+    @Binding var marked: Choice.ID?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Group {
+                if model.isAdding { ProgressView().controlSize(.small) } else { Image(systemName: "magnifyingglass").foregroundStyle(.secondary) }
+            }
+            .frame(width: 20)
+            TextField("Type “pizza” or “pink”, or paste a picture or link", text: $model.query)
+                .textFieldStyle(.plain)
+                .font(.title3)
+                .focused($focus, equals: .field)
+                .onSubmit { submit() }
+                .onChange(of: focus) {
+                    // a field that gets the focus selects its text, and the second letter someone types would replace the first
+                    if focus == .field { (NSApp.keyWindow?.firstResponder as? NSText)?.moveToEndOfDocument(nil) }
+                }
+                .onKeyPress(.downArrow) {
+                    marked = model.shown.first?.choices.first?.id
+                    focus = .packs
+                    return .handled
+                }
+            if model.isAdding {
+                Button("Stop", systemImage: "xmark.circle.fill") { model.stopAdding() }
+                    .foregroundStyle(.secondary)
+                    .help("Stop")
+            } else if model.isSearching {
+                Button("Clear", systemImage: "xmark.circle.fill") { model.query = "" }
+                    .foregroundStyle(.secondary)
+            }
+            Button("Choose a File", systemImage: "plus") { FilePicker.choose(for: model) }
+                .font(.title3)
+                .help("A picture, Windows cursors, a Mousecape cape or a ZIP file. You can also drop it on this window.")
+        }
+        .buttonStyle(.borderless)
+        .labelStyle(.iconOnly)
+        .padding(.horizontal, 18)
+        .frame(height: 48)
+        .frame(maxWidth: 520)
+        .contentShape(.capsule)
+        .onTapGesture { focus = .field }
+    }
+
+    private func submit() {
+        if model.isLink { model.addLink() } else if let first = model.found.first?.choices.first { model.use(first) }
+        focus = .field
+    }
+}
+
+private struct Packs: View {
+    let model: AppModel
+    @FocusState.Binding var focus: CursorsView.Focus?
+    @Binding var marked: Choice.ID?
+    @State private var position = ScrollPosition(edge: .top)
+
+    private static let spacing = 16.0, narrowestTile = 136.0
+
+    var body: some View {
+        let shelves = model.shown
+        GeometryReader { proxy in
+            let columns = max(1, Int((proxy.size.width - 2 * CursorsView.margin + Self.spacing) / (Self.narrowestTile + Self.spacing)))
+            ScrollViewReader { scroller in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 28) {
+                        if model.hasChosenColors {
+                            Notice("The pointer colors in System Settings cover these cursors.") {
+                                Link("Open Settings", destination: SystemPointer.settingsPage).help("Click Reset Colors there")
+                            }
+                        }
+                        if model.isBlockedAtLogin {
+                            Notice("Fletch is off in Login Items, so a restart brings the old pointer back.") {
+                                Button("Turn On") { SMAppService.openSystemSettingsLoginItems() }
+                            }
+                        }
+                        if model.isSearching { Making(model: model, foundNothing: shelves.isEmpty) }
+                        ForEach(shelves) { shelf in
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(shelf.id.prefix(1).uppercased() + shelf.id.dropFirst()).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: columns), spacing: 18) {
+                                    ForEach(shelf.choices, content: tile)
+                                }
                             }
                         }
                     }
-                    if let problem = model.galleryProblem { GalleryProblem(model: model, problem: problem) }
+                    .padding(.horizontal, CursorsView.margin)
+                    .padding(.top, 20)
+                    .padding(.bottom, 20)
                 }
-                .padding(24)
+                .scrollPosition($position)
+                // the best results come first
+                .onChange(of: model.query) { position.scrollTo(edge: .top) }
+                .mask { SoftEdge.mask }
+                .focusable()
+                .focused($focus, equals: .packs)
+                .focusEffectDisabled()
+                .onMoveCommand { direction in
+                    let place = marked.flatMap { mark in shelves.contains { $0.choices.contains { $0.id == mark } } ? mark : nil }
+                    guard let next = shelves.neighbor(of: place ?? model.activeChoice.id, direction, columns: columns) else { return }
+                    marked = next
+                    scroller.scrollTo(next)
+                }
+                .onKeyPress(keys: [.return, .space]) { _ in
+                    guard let choice = shelves.lazy.flatMap(\.choices).first(where: { $0.id == marked }) else { return .ignored }
+                    model.use(choice)
+                    return .handled
+                }
+                // typing anywhere is a search
+                .onKeyPress(characters: .alphanumerics.union(.symbols).union(.punctuationCharacters), phases: .down) { press in
+                    guard press.modifiers.isSubset(of: .shift) else { return .ignored }
+                    model.query += press.characters
+                    focus = .field
+                    return .handled
+                }
             }
         }
     }
 
     private func tile(_ choice: Choice) -> some View {
-        Tile(choice: choice, isSelected: model.isActive(choice), isBusy: model.isBusy(choice)) {
-            tried = nil
+        Tile(choice: choice, isSelected: model.isActive(choice), isMarked: focus == .packs && marked == choice.id, isBusy: model.isBusy(choice)) {
+            marked = nil
             model.use(choice)
         }
-        .onHover { inside in
-            if inside { tried = choice } else if tried?.id == choice.id { tried = nil }
-        }
         .contextMenu { TileActions(model: model, choice: choice) }
+        .visualEffect { tile, proxy in
+            let list = proxy.bounds(of: .scrollView(axis: .vertical)) ?? .zero
+            return tile.blur(radius: SoftEdge.blur(at: proxy.size.height / 2 - list.minY, in: list.height))
+        }
     }
 }
 
-/// The packs on this Mac still work without a connection.
-private struct GalleryProblem: View {
+/// What a search can still lead to when the cursor does not exist yet.
+private struct Making: View {
     let model: AppModel
-    let problem: String
+    let foundNothing: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text(problem).foregroundStyle(.secondary)
-            Button("Try Again") { Task { await model.refreshGallery() } }
+        VStack(alignment: .leading, spacing: 12) {
+            if model.isLink {
+                Button("Get the Cursor from This Link") { model.addLink() }
+            } else {
+                if foundNothing { Text("No cursor matches “\(model.queryLabel)”.").foregroundStyle(.secondary) }
+                if #available(macOS 15.1, *) { DrawButton(model: model) }
+            }
         }
-        .frame(maxWidth: .infinity)
+        .controlSize(.large)
+    }
+}
+
+/// macOS draws what someone describes.
+@available(macOS 15.1, *)
+private struct DrawButton: View {
+    let model: AppModel
+    @State private var isDrawing = false
+    @Environment(\.supportsImagePlayground) private var canDraw
+
+    var body: some View {
+        if canDraw {
+            Button("Draw “\(model.queryLabel)” with Image Playground", systemImage: "sparkles") { isDrawing = true }
+                .imagePlaygroundSheet(isPresented: $isDrawing, concept: model.query) { model.add([$0]) }
+        }
+    }
+}
+
+private extension [Shelf] {
+    /// The next tile in a direction. Up and down keep the column, also from one shelf to the next.
+    func neighbor(of id: Choice.ID, _ direction: MoveCommandDirection, columns: Int) -> Choice.ID? {
+        let rows = flatMap { shelf in
+            stride(from: 0, to: shelf.choices.count, by: columns).map { shelf.choices[$0..<Swift.min($0 + columns, shelf.choices.count)].map(\.id) }
+        }
+        guard let row = rows.firstIndex(where: { $0.contains(id) }), let column = rows[row].firstIndex(of: id) else { return first?.choices.first?.id }
+        let all = rows.flatMap(\.self), place = all.firstIndex(of: id)!
+        switch direction {
+        case .left: return all[Swift.max(place - 1, 0)]
+        case .right: return all[Swift.min(place + 1, all.count - 1)]
+        case .up, .down:
+            let next = rows[Swift.min(Swift.max(row + (direction == .up ? -1 : 1), 0), rows.count - 1)]
+            return next[Swift.min(column, next.count - 1)]
+        @unknown default: return id
+        }
+    }
+}
+
+/// Something outside Fletch that keeps the cursors from working.
+private struct Notice<Remedy: View>: View {
+    let text: String
+    let remedy: Remedy
+
+    init(_ text: String, @ViewBuilder remedy: () -> Remedy) {
+        self.text = text
+        self.remedy = remedy()
+    }
+
+    var body: some View {
+        HStack {
+            Label(text, systemImage: "exclamationmark.triangle")
+            Spacer()
+            remedy
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
     }
 }
 
@@ -60,9 +278,9 @@ private struct TileActions: View {
     let choice: Choice
 
     var body: some View {
-        Button("Use") { model.use(choice) }
         if let source = choice.source { Link("See the Original Artwork", destination: source) }
         if case .installed(let pack) = choice {
+            if pack.isPicture { Button("Edit…") { model.edit(pack) } }
             Button("Export…") { FilePicker.export(pack, from: model) }
             if model.canRemove(pack.folder) {
                 Divider()
@@ -72,40 +290,95 @@ private struct TileActions: View {
     }
 }
 
-/// One pack, large. Pointing at any of its cursors puts it on the real pointer.
-private struct Stage: View {
-    let model: AppModel
-    let shown: Choice
-    /// Every cursor of an online pack. The gallery's list only carries three.
-    @State private var sample: Pack?
+/// Gray until it matters: the pack under the pointer and the one in use show their color.
+private struct Tile: View {
+    let choice: Choice
+    let isSelected: Bool
+    let isMarked: Bool
+    let isBusy: Bool
+    let action: () -> Void
+    @State private var isHovered = false
     @Environment(\.colorScheme) private var scheme
 
-    private let columns = [GridItem(.adaptive(minimum: 46), spacing: 4)]
-
-    private var choice: Choice {
-        if case .online(let item) = shown, let sample, sample.id == item.id { .installed(sample) } else { shown }
-    }
+    private var showsColor: Bool { isHovered || isSelected || isMarked }
 
     var body: some View {
-        HStack(spacing: 28) {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                CursorImage(choice: choice, role: .arrow, scale: .longestSide(46))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 104)
+                    .background {
+                        RoundedRectangle(cornerRadius: 14).fill(.quaternary.opacity(0.6))
+                        RoundedRectangle(cornerRadius: 14).fill(choice.backdrop.color(scheme))
+                            .opacity(showsColor ? 1 : 0)
+                            .animation(.easeOut(duration: 0.15), value: showsColor)
+                    }
+                    .overlay(alignment: .bottomTrailing) { if isBusy { ProgressView().controlSize(.small).padding(8) } }
+                    .overlay {
+                        if isSelected || isMarked {
+                            RoundedRectangle(cornerRadius: 18).strokeBorder(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary), lineWidth: 3).padding(-5)
+                        }
+                    }
+                Text(choice.name).lineLimit(1)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressStyle())
+        .focusable(false)
+        .onHover { isHovered = $0 }
+        .tryCursor(choice, .arrow)
+        .accessibilityLabel(choice.name)
+        .accessibilityHint(choice.summary ?? "")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// The pack in use, large. Pointing at any of its cursors puts it on the real pointer.
+private struct Show: View {
+    let model: AppModel
+    let choice: Choice
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(choice.name)
-                    .font(.largeTitle.bold())
-                    .lineLimit(2)
-                if let summary = choice.summary {
-                    Text(summary).fixedSize(horizontal: false, vertical: true)
-                }
-                if let credit = choice.credit {
-                    Text(credit).font(.caption).opacity(0.75).lineLimit(2).padding(.top, 4)
+                Text(choice.name).font(.title.bold()).lineLimit(2)
+                if let summary = choice.summary { Text(summary).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+                if let credit = choice.credit { Text(credit).font(.caption).opacity(0.75).lineLimit(1) }
+                if case .installed(let pack) = choice {
+                    if pack.manifest.color != nil { ColorChoice(model: model, pack: pack).padding(.top, 8) }
+                    if pack.isPicture { Button("Edit…") { model.edit(pack) }.padding(.top, 8) }
                 }
             }
-            .frame(width: 190, alignment: .leading)
+            .frame(width: 240, alignment: .leading)
             CursorImage(choice: choice, role: .arrow, scale: .longestSide(84))
-                .frame(width: 112, height: 150)
+                .frame(width: 110, height: 140)
                 .tryCursor(choice, .arrow)
                 .accessibilityHidden(true)
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(choice.roles.filter { $0 != .arrow }, id: \.self) { role in
+            others
+        }
+        .foregroundStyle(choice.backdrop.ink(scheme))
+        .padding(.horizontal, 24)
+        .frame(height: 196)
+        .background(choice.backdrop.color(scheme), in: .rect(cornerRadius: 20))
+        .animation(.easeOut(duration: 0.2), value: choice.id)
+    }
+
+    /// As many as fit. The most common ones come first.
+    private var others: some View {
+        GeometryReader { proxy in
+            let columns = max(1, Int(proxy.size.width / 46)), rows = Int(proxy.size.height / 44)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: columns), spacing: 2) {
+                ForEach(choice.roles.filter { $0 != .arrow }.prefix(columns * rows), id: \.self) { role in
                     CursorImage(choice: choice, role: role)
                         .frame(maxWidth: .infinity)
                         .frame(height: 42)
@@ -115,113 +388,42 @@ private struct Stage: View {
                         .accessibilityLabel(role.title)
                 }
             }
-        }
-        .foregroundStyle(choice.backdrop.ink(scheme))
-        .padding(.horizontal, 28)
-        .padding(.bottom, 20)
-        .frame(height: 220)
-        .background {
-            choice.backdrop.color(scheme)
-                .ignoresSafeArea(edges: .top)
-                .animation(.easeOut(duration: 0.2), value: choice.id)
-        }
-        .task(id: shown.id) {
-            // only for a pack someone stops at
-            guard (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
-            if let pack = await model.sample(of: shown), !Task.isCancelled { sample = pack }
+            .frame(maxHeight: .infinity)
         }
     }
 }
 
-private struct OptionsBar: View {
+/// The pack's own color, a few more, and any other.
+private struct ColorChoice: View {
     let model: AppModel
+    let pack: Pack
 
     var body: some View {
-        HStack(spacing: 16) {
-            SizeSlider(model: model).frame(width: 200)
-            Spacer(minLength: 0)
-            if model.hasChosenColors {
-                Text("The pointer colors of your Mac can hide these cursors.").foregroundStyle(.secondary)
-                Link("Reset Them", destination: SystemPointer.settingsPage).help("Opens System Settings. Click Reset Colors there.")
-            } else {
-                Text("Point at one to try it. Click to keep it.").foregroundStyle(.secondary)
+        let original = pack.manifest.color.flatMap(PointerColor.init(_:)), chosen = pack.color.flatMap(PointerColor.init(_:))
+        HStack(spacing: 2) {
+            dot(original?.color ?? .gray, "Original", isSelected: chosen.map { original?.resembles($0) == true } ?? true) { model.setColor(nil, of: pack) }
+            ForEach(PointerColor.all.prefix(9).filter { original?.resembles($0) != true }, id: \.hex) { color in
+                dot(color.color, color.name, isSelected: pack.color == color.hex) { model.setColor(color.hex, of: pack) }
             }
-            Spacer(minLength: 0)
-            Button("Add Your Own…") { FilePicker.choose(for: model) }
-                .help("Any picture, Windows cursors or a Mousecape cape. You can also drop it on this window.")
+            ColorPicker("Any Color", selection: Binding { (chosen ?? original)?.color ?? .gray } set: { model.setColor(NSColor($0).hex, of: pack) }, supportsOpacity: false)
+                .labelsHidden()
+                .controlSize(.small)
+                .help("Any Color")
         }
-        .padding(.horizontal, 28)
-        .frame(height: 52)
     }
-}
 
-private struct SizeSlider: View {
-    let model: AppModel
-
-    var body: some View {
-        // as the slider's own end labels, macOS 27 turns the arrows into buttons that jump to the smallest and largest size
-        HStack(spacing: 6) {
-            Image(systemName: "cursorarrow").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
-            Slider(value: Binding { min(max(model.pointerSize, 1), 4) } set: { model.setPointerSize($0) }, in: SystemPointer.sizes) {
-                Text("Pointer size")
-            } onEditingChanged: { editing in
-                if !editing { model.finishPointerSize() }
-            }
-            .labelsHidden()
-            Image(systemName: "cursorarrow").font(.title2).foregroundStyle(.secondary).accessibilityHidden(true)
-        }
-        .help("The pointer size of your Mac")
-    }
-}
-
-/// One arrow on its colour, with the name under it.
-private struct Tile: View {
-    static let columns = [GridItem(.adaptive(minimum: 124, maximum: 180), spacing: 18)]
-
-    let choice: Choice
-    let isSelected: Bool
-    let isBusy: Bool
-    let action: () -> Void
-
-    var body: some View {
+    private func dot(_ color: Color, _ name: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 8) {
-                Swatch(choice: choice)
-                    .overlay(alignment: .bottomTrailing) { if isBusy { ProgressView().controlSize(.small).padding(8) } }
-                    .overlay {
-                        if isSelected {
-                            RoundedRectangle(cornerRadius: 14).strokeBorder(.tint, lineWidth: 3).padding(-5)
-                        }
-                    }
-                Text(choice.name).lineLimit(1)
-            }
-            .contentShape(.rect)
-            .contentShape(.focusEffect, .rect(cornerRadius: 10))
+            Circle().fill(color)
+                .strokeBorder(.white.opacity(0.7), lineWidth: 1)
+                .frame(width: 16, height: 16)
+                .padding(2)
+                .overlay { if isSelected { Circle().strokeBorder(lineWidth: 1.5) } }
+                .contentShape(.circle)
         }
         .buttonStyle(PressStyle())
-        .tryCursor(choice, .arrow)
-        .accessibilityLabel(choice.name)
-        .accessibilityHint(choice.summary ?? "")
+        .help(name)
+        .accessibilityLabel(name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-private struct Swatch: View {
-    let choice: Choice
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        CursorImage(choice: choice, role: .arrow, scale: .longestSide(40))
-            .frame(maxWidth: .infinity)
-            .frame(height: 96)
-            .background(choice.backdrop.color(scheme), in: .rect(cornerRadius: 10))
-    }
-}
-
-private struct PressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

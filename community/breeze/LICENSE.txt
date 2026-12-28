@@ -1,4 +1,4 @@
-Converted from https://invent.kde.org/plasma/breeze, commit 630a7329c04e9fd670e02b75a02fcc69994677a0, to the Fletch pack format, December 2026.
+Converted from https://invent.kde.org/plasma/breeze, commit 630a7329c04e9fd670e02b75a02fcc69994677a0, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Cursors by Ken Vermette and the KDE Visual Design Group. The GNU GPL, which the LGPL refers to, follows it.
 The Breeze Icon Theme in icons/
 

@@ -22,5 +22,5 @@ Once it is merged, it shows up in everyone's Fletch. No new release is needed.
 
 ## Change the app
 
-Open an issue first. Fletch stays small on purpose: one window, no settings, nothing in the background. Facts about macOS
+Open an issue first. Fletch stays small on purpose: one window, almost no settings, nothing in the background. Facts about macOS
 and past decisions are in [docs/PLAN.md](docs/PLAN.md).

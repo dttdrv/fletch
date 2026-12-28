@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/yeyushengfan258/ArcAurora-Cursors",
   "category": "minimal",
+  "color": "#FFFFFF",
   "summary": "White with a green wave along the edge.",
   "backdrop": {
     "light": "#1F5A4C",
@@ -197,6 +198,17 @@
       "hotspot": [
         12.5,
         12.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        24,
+        28
+      ],
+      "hotspot": [
+        3.37,
+        4.66
       ]
     },
     "context-menu": {

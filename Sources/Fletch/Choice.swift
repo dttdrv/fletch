@@ -2,7 +2,7 @@ import FletchCore
 import Foundation
 
 /// Something you can point with: the Mac's own cursors, a pack on this Mac, or one from the online gallery.
-/// A pack has the same id before and after its download.
+/// A pack has the same id before and after it is on this Mac.
 enum Choice: Identifiable {
     case system
     case installed(Pack)
@@ -11,8 +11,8 @@ enum Choice: Identifiable {
     var id: String {
         switch self {
         case .system: "system"
-        case .installed(let pack): "pack/" + pack.id
-        case .online(let item): "pack/" + item.id
+        case .installed(let pack): "pack/" + pack.id + (pack.color ?? "")
+        case .online(let item): "pack/" + item.id + (item.paint ?? "")
         }
     }
 
@@ -56,8 +56,8 @@ enum Choice: Identifiable {
         let fallback = Pack.Backdrop(light: "#D9DCE1", dark: "#3A3D43")
         return switch self {
         case .system: fallback
-        case .installed(let pack): pack.manifest.backdrop ?? fallback
-        case .online(let item): item.backdrop ?? fallback
+        case .installed(let pack): pack.backdrop ?? fallback
+        case .online(let item): item.shownBackdrop ?? fallback
         }
     }
 
@@ -69,12 +69,25 @@ enum Choice: Identifiable {
         }
     }
 
+    /// Nil if it only comes in its own color.
+    func painted(_ hex: String) -> Choice? {
+        switch self {
+        case .installed(var pack) where pack.manifest.color != nil:
+            pack.color = hex
+            return .installed(pack)
+        case .online(var item) where item.color != nil:
+            item.paint = hex
+            return .online(item)
+        default: return nil
+        }
+    }
+
     /// Changes whenever the images do.
     var artID: String {
         switch self {
         case .system: "system"
-        case .installed(let pack): pack.folder.path
-        case .online(let item): item.sha256
+        case .installed(let pack): "\(pack.folder.path) \(pack.saved?.timeIntervalSince1970 ?? 0) \(pack.color ?? "")"
+        case .online(let item): item.sha256 + (item.paint ?? "")
         }
     }
 

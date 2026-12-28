@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/yeyushengfan258/Future-cursors",
   "category": "playful",
+  "color": "#FFFFFF",
   "summary": "White with a drop of honey and a honeycomb to wait.",
   "backdrop": {
     "light": "#4A7C94",
@@ -197,6 +198,17 @@
       "hotspot": [
         14.5,
         14.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        30,
+        34
+      ],
+      "hotspot": [
+        4.15,
+        3.77
       ]
     },
     "context-menu": {

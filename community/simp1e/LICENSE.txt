@@ -1,4 +1,4 @@
-Converted from https://gitlab.com/cursors/simp1e, commit f8f8f3c09dd0aa31cc9bc5499c683aad025984be, to the Fletch pack format, December 2026.
+Converted from https://gitlab.com/cursors/simp1e, commit f8f8f3c09dd0aa31cc9bc5499c683aad025984be, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Ács Zoltán and contributors. Based on cz-Viator and Cursor Toolbox by Gerhard Großmann.
 These cursors and the tools to create them are free artwork and software; you can redistribute them and/or modify them under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3, or (at your option) any later version.
 

@@ -1,4 +1,4 @@
-Converted from https://gitlab.com/Enthymeme/hackneyed-x11-cursors, commit 34c411d27d033ad45b565fd6f2de271b58f501d0, to the Fletch pack format, December 2026.
+Converted from https://gitlab.com/Enthymeme/hackneyed-x11-cursors, commit 34c411d27d033ad45b565fd6f2de271b58f501d0, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 
 
 Copyright (C) Richard Ferreira

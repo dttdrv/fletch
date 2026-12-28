@@ -1,4 +1,4 @@
-Converted from https://github.com/ful1e5/fuchsia-cursor, commit 33278b8fe220c0204d3eea0c0ed83482b9c34e75, to the Fletch pack format, December 2026.
+Converted from https://github.com/ful1e5/fuchsia-cursor, commit 33278b8fe220c0204d3eea0c0ed83482b9c34e75, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Abdulkaiz Khatri (ful1e5) and contributors. A port of the pointers of Fuchsia OS.
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

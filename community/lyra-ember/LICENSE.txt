@@ -1,4 +1,4 @@
-Converted from https://github.com/yeyushengfan258/Lyra-Cursors, commit c096c54034f95bd35699b3226250e5c5ec015d9a, to the Fletch pack format, December 2026.
+Converted from https://github.com/yeyushengfan258/Lyra-Cursors, commit c096c54034f95bd35699b3226250e5c5ec015d9a, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright yeyushengfan258 and contributors. Based on Capitaine cursors by Keefer Rourke. This is the orange variant (LyraG).
 
 GNU GENERAL PUBLIC LICENSE

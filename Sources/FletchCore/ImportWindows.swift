@@ -4,7 +4,6 @@ import ImageIO
 /// Turns Windows `.cur` and `.ani` files into a pack.
 public enum WindowsImport {
     private static let maximumBytes = 64 << 20
-    private static let maximumEntries = 5000
     /// Windows shows every cursor at this size, whatever the size of its images.
     private static let points = 32.0
 
@@ -70,7 +69,6 @@ public enum WindowsImport {
     // MARK: finding files
 
     private static func sources(in urls: [URL]) throws -> [Source] {
-        let manager = FileManager.default
         var loose = Source(name: nil)
         var folders: [Source] = []
         for url in urls.map({ $0.resolvingSymlinksInPath() }) {
@@ -79,14 +77,7 @@ public enum WindowsImport {
                 continue
             }
             var found: [String: Source] = [:]
-            var count = 0
-            let walk = manager.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey], options: [.skipsHiddenFiles])
-            while let file = walk?.nextObject() as? URL {
-                count += 1
-                guard count <= maximumEntries else {
-                    throw FletchError("“\(url.lastPathComponent)” holds too many files. Choose the folder with the cursors in it.")
-                }
-                guard (try? file.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
+            for file in try Arrival.files(in: url) {
                 let folder = file.deletingLastPathComponent()
                 let isTop = folder.resolvingSymlinksInPath().path == url.path
                 let name = url.lastPathComponent + (isTop ? "" : " \(folder.lastPathComponent)")

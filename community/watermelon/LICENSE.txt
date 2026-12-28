@@ -1,0 +1,26 @@
+Made from the vector files of Kenney's Cursor Pack 1.1, https://opengameart.org/content/cursor-pack-1 (also https://kenney.nl/assets/cursor-pack), December 2026.
+Changed: new colors and drawing style for Watermelon, and badges put next to the arrow.
+
+	
+
+	Cursor Pack (1.1)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 05-06-2024
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL

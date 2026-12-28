@@ -1,4 +1,4 @@
-Converted from https://github.com/catppuccin/cursors, commit a7eb08527dcce01010fa0ec46fa2bc4c3154f0d4, to the Fletch pack format, December 2026.
+Converted from https://github.com/catppuccin/cursors, commit a7eb08527dcce01010fa0ec46fa2bc4c3154f0d4, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Catppuccin Org. Drawings from Volantes by Alexey Varfolomeev.
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991

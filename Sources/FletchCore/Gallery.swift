@@ -24,16 +24,21 @@ public struct Gallery: Codable, Sendable {
         public var sha256: String
         public var backdrop: Pack.Backdrop?
         public var shadow: Pack.Shadow?
+        public var color: String?
+        /// Replaces `color`, for trying the pack in another one.
+        public var paint: String?
         /// Small enough to send with the list, so a pack can be tried before it is downloaded.
         public var previews: [CursorRole: Preview]?
 
         public func art(for role: CursorRole) -> CursorArt? {
             guard let preview = previews?[role], preview.size.count == 2, preview.hotspot.count == 2,
                   preview.size.allSatisfy({ (1...Pack.maximumSize).contains($0) }) else { return nil }
-            return CursorArt(frames: [preview.image], frameDuration: 0,
+            return CursorArt(frames: [Recolor(from: color, to: paint)?(preview.image) ?? preview.image], frameDuration: 0,
                              size: CGSize(width: preview.size[0], height: preview.size[1]),
                              hotspot: CGPoint(x: preview.hotspot[0], y: preview.hotspot[1]), shadow: shadow)
         }
+
+        public var shownBackdrop: Pack.Backdrop? { Pack.Backdrop(paint) ?? backdrop }
     }
 
     public static let previewRoles: [CursorRole] = [.arrow, .link, .text]
@@ -54,35 +59,54 @@ public struct Gallery: Codable, Sendable {
         items = try container.decode([Entry].self, forKey: .items).compactMap(\.item)
     }
 
-    public static func fetch(from base: URL) async throws -> Gallery {
-        let data = try await download(base.appending(path: "index.json"), limit: Package.maximumBytes)
-        guard let gallery = try? JSONDecoder().decode(Gallery.self, from: data), gallery.format == 1 else {
-            throw FletchError("The gallery needs a newer version of Fletch.")
-        }
+    public init?(contentsOf file: URL) {
+        guard let data = try? Data(contentsOf: file), let gallery = Self(data) else { return nil }
+        self = gallery
+    }
+
+    private init?(_ data: Data) {
+        guard let gallery = try? JSONDecoder().decode(Gallery.self, from: data), gallery.format == 1 else { return nil }
+        self = gallery
+    }
+
+    /// Nil if the copy in `file` is still up to date. The copy lets the next launch show the same list right away.
+    public static func fetch(from base: URL, keepingIn file: URL) async throws -> Gallery? {
+        // URLSession does not cache a list this large, so its version is kept here
+        let versionFile = file.appendingPathExtension("etag")
+        let version = Gallery(contentsOf: file) == nil ? nil : try? String(contentsOf: versionFile, encoding: .utf8)
+        guard let (data, newVersion) = try await download(base.appending(path: "index.json"), unless: version) else { return nil }
+        guard let gallery = Self(data) else { throw FletchError("The gallery needs a newer version of Fletch.") }
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: file, options: .atomic)
+        if let newVersion { try Data(newVersion.utf8).write(to: versionFile, options: .atomic) } else { try? FileManager.default.removeItem(at: versionFile) }
         return gallery
     }
 
     public static func package(for item: Item, from base: URL) async throws -> Package {
         guard !item.file.contains("/") else { throw FletchError("“\(item.name)” has a damaged gallery entry.") }
-        let data = try await download(base.appending(path: item.file), limit: Package.maximumBytes)
-        guard Package.checksum(data) == item.sha256 else {
+        guard let data = try await download(base.appending(path: item.file))?.data, Package.checksum(data) == item.sha256 else {
             throw FletchError("“\(item.name)” does not match the gallery’s checksum, so it was not installed.")
         }
         return try Package(archive: data)
     }
 
-    private static func download(_ url: URL, limit: Int) async throws -> Data {
+    /// Nil if the server still has the version we know.
+    private static func download(_ url: URL, unless version: String? = nil) async throws -> (data: Data, version: String?)? {
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        request.setValue(version, forHTTPHeaderField: "If-None-Match")
         let data: Data, response: URLResponse
         do {
-            (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, cachePolicy: .reloadRevalidatingCacheData, timeoutInterval: 20))
+            (data, response) = try await URLSession.shared.data(for: request)
         } catch {
             throw FletchError("The gallery could not be reached. Check your connection.")
         }
-        if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 {
+        let answer = response as? HTTPURLResponse
+        if answer?.statusCode == 304 { return nil }
+        if let status = answer?.statusCode, status != 200 {
             throw FletchError("The gallery could not be reached (error \(status)).")
         }
-        guard data.count <= limit else { throw FletchError("The gallery sent a file that is too large.") }
-        return data
+        guard data.count <= Package.maximumBytes else { throw FletchError("The gallery sent a file that is too large.") }
+        return (data, answer?.value(forHTTPHeaderField: "ETag"))
     }
 
     /// Writes one `.fletch` file per folder, and the list.
@@ -93,11 +117,12 @@ public struct Gallery: Codable, Sendable {
             let package = try Package(folder: folder)
             let data = try package.archive()
             let pack = try Pack(folder: folder)
+            try pack.requireEveryCursor()
             let manifest = pack.manifest
             var item = Item(kind: .pack, id: pack.id, name: manifest.name, author: manifest.author, summary: manifest.summary,
                             license: manifest.license, source: manifest.source, category: manifest.category,
                             file: pack.id + ".fletch", bytes: data.count, sha256: Package.checksum(data),
-                            backdrop: manifest.backdrop, shadow: manifest.shadow)
+                            backdrop: manifest.backdrop, shadow: manifest.shadow, color: manifest.color)
             item.previews = try previewRoles.reduce(into: [:]) { previews, role in
                 guard let cursor = manifest.cursors[role], let art = try pack.art(for: role) else { return }
                 previews[role] = Item.Preview(image: art.frames[0], size: cursor.size, hotspot: cursor.hotspot)

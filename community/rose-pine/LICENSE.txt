@@ -1,4 +1,4 @@
-Converted from https://github.com/rose-pine/cursor, commit 7c923d1a2eb90550112c81bb0db1e2a9ef1c0419, to the Fletch pack format, December 2026.
+Converted from https://github.com/rose-pine/cursor, commit 7c923d1a2eb90550112c81bb0db1e2a9ef1c0419, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Rosé Pine and contributors. Based on BreezeX by Abdulkaiz Khatri.
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

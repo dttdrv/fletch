@@ -34,7 +34,7 @@ struct PictureSheet: View {
                     .pointerStyle(trial)
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Use This Cursor") { model.add(draft) }.keyboardShortcut(.defaultAction)
+                Button("Save") { model.add(draft) }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)

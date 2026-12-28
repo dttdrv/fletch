@@ -1,4 +1,4 @@
-Converted from https://github.com/ful1e5/banana-cursor, commit 6d1f8ba67e1547bf1bf5ab6acb43eb3abb5bca9f, to the Fletch pack format, December 2026.
+Converted from https://github.com/ful1e5/banana-cursor, commit 6d1f8ba67e1547bf1bf5ab6acb43eb3abb5bca9f, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Abdulkaiz Khatri (ful1e5) and contributors.
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

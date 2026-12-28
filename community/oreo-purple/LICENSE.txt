@@ -1,4 +1,4 @@
-Converted from https://github.com/varlesh/oreo-cursors, commit 7483f2dec06ae0fce182f9e9fe96c7db23b312b5, to the Fletch pack format, December 2026.
+Converted from https://github.com/varlesh/oreo-cursors, commit 7483f2dec06ae0fce182f9e9fe96c7db23b312b5, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Alexey Varfolomeev. Color generator by Sourav Goswami. Built with the purple color set.
 
 GNU GENERAL PUBLIC LICENSE

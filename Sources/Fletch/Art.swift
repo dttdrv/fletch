@@ -19,9 +19,12 @@ enum ArtCache {
             case .times(let factor):
                 magnification = factor
             case .longestSide(let length):
-                guard let outline = try? art.images(scale: 2).first, let drawn = outline.inkBounds else { return nil }
+                let outlines = (try? art.images(scale: 2))?.compactMap(\.inkBounds) ?? []
+                guard let first = outlines.first else { return nil }
+                let drawn = outlines.reduce(first) { $0.union($1) }
                 ink = CGRect(x: drawn.minX / 2, y: drawn.minY / 2, width: drawn.width / 2, height: drawn.height / 2)
-                magnification = length / max(ink.width, ink.height)
+                // the whole canvas grows with the drawn part. A dot in a large one would take gigabytes
+                magnification = length / max(ink.width, ink.height, max(art.size.width, art.size.height) / 4)
             }
             centering = CGSize(width: (art.size.width / 2 - ink.midX) * magnification, height: (art.size.height / 2 - ink.midY) * magnification)
             guard let images = try? art.images(scale: magnification * density), !images.isEmpty else { return nil }
@@ -59,16 +62,16 @@ enum ArtCache {
 
     static func draw(_ request: Request, of choice: Choice) async -> Drawing? {
         if let drawing = cached(request) { return drawing }
-        let load = choice.artLoader(for: request.role)
-        let drawing = await Task.detached(priority: .userInitiated) {
-            load().flatMap { Drawing($0, scale: request.scale, density: request.density) }
-        }.value
+        let drawing = await draw(request, with: choice.artLoader(for: request.role))
         if let drawing { cache.setObject(drawing, forKey: request.key) }
         return drawing
     }
 
-    /// Call when packs change, because a folder can come back with other images.
-    static func clear() { cache.removeAllObjects() }
+    private nonisolated static func draw(_ request: Request, with load: @Sendable () -> CursorArt?) async -> Drawing? {
+        // the color picker sends many on the way, and most are out of date before their turn comes
+        guard !Task.isCancelled else { return nil }
+        return load().flatMap { Drawing($0, scale: request.scale, density: request.density) }
+    }
 }
 
 struct CursorImage: View {
@@ -94,7 +97,7 @@ struct CursorImage: View {
                 Color.clear
             }
         }
-        .task(id: request) { drawing = await ArtCache.draw(request, of: choice) }
+        .task(id: request) { drawing = await ArtCache.draw(request, of: choice) ?? (Task.isCancelled ? drawing : nil) }
     }
 }
 
@@ -137,7 +140,7 @@ private struct TryCursor: ViewModifier {
         let request = ArtCache.Request(artID: choice.artID, role: role, scale: .times(1), density: 4)
         content
             .pointerStyle((ArtCache.cached(request) ?? drawing).map { .image(Image(nsImage: $0.firstImage), hotSpot: $0.hotspot) })
-            .task(id: request) { drawing = await ArtCache.draw(request, of: choice) }
+            .task(id: request) { drawing = await ArtCache.draw(request, of: choice) ?? (Task.isCancelled ? drawing : nil) }
     }
 }
 
@@ -166,11 +169,9 @@ extension Pack.Backdrop {
         Color(cgColor: cgColor(scheme))
     }
 
-    /// Black or white, whichever is easier to read on this colour.
+    /// Black or white, whichever is easier to read on this color.
     func ink(_ scheme: ColorScheme) -> Color {
-        let parts = (cgColor(scheme).components ?? [0, 0, 0]).prefix(3).map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
-        let luminance = 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
-        return luminance > 0.179 ? .black : .white
+        (NSColor(cgColor: cgColor(scheme))?.luminance ?? 0) > 0.179 ? .black : .white
     }
 
     private func cgColor(_ scheme: ColorScheme) -> CGColor {

@@ -1,5 +1,5 @@
+import AppKit
 import CryptoKit
-import Foundation
 
 /// Why a file was refused. The text is shown to the user as it is.
 public struct FletchError: LocalizedError, Equatable {
@@ -15,6 +15,8 @@ public struct Package: Codable, Sendable {
     public static let manifestName = "pack.json"
     static let maximumBytes = 16 << 20
     static let maximumFiles = 600
+    /// A small PNG can unpack into more memory than the Mac has.
+    private static let maximumPixels = 32 << 20
 
     public let format: Int
     public let kind: Kind
@@ -42,7 +44,7 @@ public struct Package: Codable, Sendable {
             throw FletchError("“\(folder.lastPathComponent)” has no \(Self.manifestName).")
         }
         var files: [String: Data] = [:]
-        for name in names { files[name] = try Data(contentsOf: folder.appending(path: name)) }
+        for name in names { files[name] = try ImportedPack.read(folder.appending(path: name), maximumBytes: Self.maximumBytes) }
         self.init(files: files)
     }
 
@@ -100,6 +102,10 @@ public struct Package: Codable, Sendable {
     private static func check(name: String, data: Data) throws {
         guard name.wholeMatch(of: /[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.(json|svg|png|txt)/) != nil else {
             throw FletchError("“\(name)” is not a file Fletch can use.")
+        }
+        if !["json", "txt"].contains((name as NSString).pathExtension) {
+            guard !VectorUses.areTooMany(in: data), let image = NSImage(data: data) else { throw FletchError("“\(name)” cannot be read.") }
+            guard image.representations.allSatisfy({ !($0 is NSBitmapImageRep) || $0.pixelsWide <= maximumPixels / max($0.pixelsHigh, 1) }) else { throw FletchError("“\(name)” is too large.") }
         }
         guard name.hasSuffix(".svg") else { return }
         let text = String(decoding: data, as: UTF8.self)

@@ -38,7 +38,9 @@ struct ImportedPack {
 
     func package() throws -> Package {
         let title = Self.line(name) ?? "Imported cursors"
-        let manifest = Pack.Manifest(id: Self.id(for: title), name: title, author: author.flatMap(Self.line) ?? "Unknown",
+        // many downloads have the same name, and one must not replace the other
+        let content = files.sorted { $0.key < $1.key }.reduce(into: Data()) { $0 += Data($1.key.utf8) + $1.value }
+        let manifest = Pack.Manifest(id: "import-\(Self.slug(title))\(Package.checksum(content).prefix(8))", name: title, author: author.flatMap(Self.line) ?? "Unknown",
                                      summary: summary, cursors: cursors)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
@@ -48,17 +50,22 @@ struct ImportedPack {
     }
 
     static func read(_ url: URL, maximumBytes: Int) throws -> Data {
-        let unreadable = FletchError("“\(url.lastPathComponent)” cannot be opened.")
-        // reading a pipe would wait forever
-        guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true else {
-            throw unreadable
+        try check(url, maximumBytes: maximumBytes)
+        guard let data = try? Data(contentsOf: url) else { throw unreadable(url) }
+        return data
+    }
+
+    /// Reading takes as much memory as the file is large, and reading a pipe would wait forever.
+    static func check(_ url: URL, maximumBytes: Int) throws {
+        guard let values = try? url.resolvingSymlinksInPath().resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true else {
+            throw unreadable(url)
         }
         guard let size = values.fileSize, size <= maximumBytes else {
             throw FletchError("“\(url.lastPathComponent)” is larger than \(maximumBytes >> 20) MB.")
         }
-        guard let data = try? Data(contentsOf: url) else { throw unreadable }
-        return data
     }
+
+    private static func unreadable(_ url: URL) -> FletchError { FletchError("“\(url.lastPathComponent)” cannot be opened.") }
 
     /// Reads the size before the pixels, so a small file cannot unpack into gigabytes.
     static func image(from data: Data, maximumPixels: Int) -> CGImage? {
@@ -96,12 +103,10 @@ struct ImportedPack {
         return words.isEmpty ? nil : String(words.joined(separator: " ").prefix(60))
     }
 
-    private static func id(for name: String) -> String {
+    /// The readable part of an id. Empty for a name made only of symbols.
+    private static func slug(_ name: String) -> String {
         let latin = name.applyingTransform(StringTransform("Any-Latin; Latin-ASCII"), reverse: false) ?? name
-        let slug = latin.lowercased().split { !("a"..."z").contains($0) && !("0"..."9").contains($0) }.joined(separator: "-")
-        // a name made only of symbols still needs its own id
-        let unique = slug.isEmpty ? String(Package.checksum(Data(name.utf8)).prefix(8)) : String(slug.prefix(50))
-        return "import-\(unique)"
+        return String(latin.lowercased().split { !("a"..."z").contains($0) && !("0"..."9").contains($0) }.map { $0 + "-" }.joined().prefix(40))
     }
 }
 

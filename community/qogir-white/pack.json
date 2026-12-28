@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/vinceliuice/Qogir-icon-theme",
   "category": "minimal",
+  "color": "#FFFFFF",
   "summary": "A white arrow without a tail.",
   "backdrop": {
     "light": "#0F7C80",
@@ -175,6 +176,17 @@
       "hotspot": [
         13.5,
         13.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        30,
+        31
+      ],
+      "hotspot": [
+        3.95,
+        4.42
       ]
     },
     "context-menu": {

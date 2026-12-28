@@ -26,6 +26,7 @@ A pack is a folder in `community/` (or in `packs/`, for the ones inside the app)
 | `license`, `source` | An SPDX license name, and the page of the original artwork if you converted someone else's. Put the full license in `LICENSE.txt`. |
 | `category` | `minimal`, `classic` or `playful`. |
 | `backdrop` | The color behind the pack in the app, for light and dark appearance. |
+| `color` | Optional. The color of the main body in the SVG files, like `#101114`, not of an accent. People can then pick another. Lighter and darker shades of it change too, and an edge that would vanish next to the new color turns dark or white. Leave it out if most cursors in the pack do not have this color. |
 | `shadow` | Optional. Drawn by the app under every cursor, in points. Leave room for it in the canvas. |
 | `size` | Canvas size in points, up to 128 x 128. The macOS arrow is about 12 x 18 points of ink on a 28 x 40 canvas. |
 | `hotspot` | The point that clicks, in points from the top left. |
@@ -42,7 +43,7 @@ Set `width`, `height` and `viewBox` to the canvas size.
 
 ## Cursors
 
-`arrow` is required. Anything you leave out keeps the macOS version, so a partial pack still works.
+A pack in the gallery has all 23. In a pack for yourself only `arrow` is required, and anything you leave out keeps the macOS version.
 
 | Name | When you see it |
 | --- | --- |

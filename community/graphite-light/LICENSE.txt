@@ -1,4 +1,4 @@
-Converted from https://github.com/vinceliuice/Graphite-cursors, commit 0249b10b36d30746f08fcb925d456fedb3c54b9d, to the Fletch pack format, December 2026.
+Converted from https://github.com/vinceliuice/Graphite-cursors, commit 0249b10b36d30746f08fcb925d456fedb3c54b9d, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Vince Liuice and contributors.
 GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007

@@ -16,6 +16,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         bundled: Bundle.main.resourceURL ?? Bundle.main.bundleURL,
         added: URL.applicationSupportDirectory.appending(path: "Fletch")))
     private var window: NSWindow?
+    private var isQuitting = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         if Installation.moveToApplications() { return }
@@ -44,15 +45,17 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        // someone may come back from System Settings
-        model.refresh()
+        model.comeBack()
     }
 
     /// The cursors stay on without Fletch, so nothing has to keep running.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        isQuitting = true
+        window?.orderOut(nil)
         Task {
             await model.finishChanges()
-            sender.reply(toApplicationShouldTerminate: true)
+            // false if someone has opened Fletch again meanwhile
+            sender.reply(toApplicationShouldTerminate: isQuitting)
         }
         return .terminateLater
     }
@@ -60,20 +63,21 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // MARK: - window
 
     @objc private func showWindow() {
+        isQuitting = false
         // at login there is no window, and no Dock icon either
         NSApp.setActivationPolicy(.regular)
         if window == nil {
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1040, height: 740),
-                                  styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-                                  backing: .buffered, defer: false)
+            let content = NSHostingController(rootView: MainView(model: model))
+            content.sceneBridgingOptions = .toolbars
+            let window = NSWindow(contentViewController: content)
+            window.styleMask.insert(.fullSizeContentView)
+            window.toolbarStyle = .unified
             window.title = "Fletch"
             window.titlebarAppearsTransparent = true
-            window.titleVisibility = .hidden
             window.isReleasedWhenClosed = false
             window.acceptsMouseMovedEvents = true
             window.delegate = self
-            window.contentViewController = NSHostingController(rootView: MainView(model: model))
-            window.setContentSize(NSSize(width: 1040, height: 740))
+            window.setContentSize(NSSize(width: 960, height: 720))
             window.center()
             window.setFrameAutosaveName("main")
             self.window = window
@@ -83,7 +87,14 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        NSApp.terminate(nil)
+        // after the window is gone. It would stay in front, dead, until the last change is finished
+        NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
+    }
+
+    func window(_ window: NSWindow, willPositionSheet sheet: NSWindow, using rect: NSRect) -> NSRect {
+        // macOS ignores Quit for as long as a sheet is open, also at logout
+        sheet.preventsApplicationTerminationWhenModal = false
+        return rect
     }
 
     // MARK: - menu
@@ -98,13 +109,18 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         func item(_ title: String, _ action: Selector, _ key: String) -> NSMenuItem {
             NSMenuItem(title: title, action: action, keyEquivalent: key)
         }
-        let add = ActionItem("Add Your Own…", key: "o") { [weak self, model] in
+        let add = ActionItem("Choose a File…", key: "o") { [weak self, model] in
             self?.showWindow()
             FilePicker.choose(for: model)
         }
         let menu = NSMenu()
         menu.addItem(submenu("Fletch", [
             item("About Fletch", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""),
+            .separator(),
+            ActionItem("Settings…", key: ",") { [weak self, model] in
+                self?.showWindow()
+                model.showsSettings = true
+            },
             .separator(),
             item("Hide Fletch", #selector(NSApplication.hide(_:)), "h"),
             item("Quit Fletch", #selector(NSApplication.terminate(_:)), "q"),
@@ -115,7 +131,10 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
             .separator(),
             item("Cut", #selector(NSText.cut(_:)), "x"),
             item("Copy", #selector(NSText.copy(_:)), "c"),
-            item("Paste", #selector(NSText.paste(_:)), "v"),
+            ActionItem("Paste", key: "v") { [model] in
+                // pictures and files become a cursor, text goes where the caret is
+                if !model.paste(), !NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: nil) { model.searchPastedText() }
+            },
             item("Select All", #selector(NSText.selectAll(_:)), "a"),
         ]))
         let windowMenu = submenu("Window", [item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m")])

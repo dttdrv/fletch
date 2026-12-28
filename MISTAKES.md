@@ -29,3 +29,26 @@
   not. Record on a display nobody uses, and delete a take that shows anything else.
 - **`sfltool dumpbtm` asked for a password and hung, twice.** The login item can be read from the log instead, see the
   `publish-release` skill.
+- **`open` started an old copy of the app.** The old one was moved to another folder as `Fletch.app`, and macOS opened that one
+  although the path pointed to Applications. Keep an old copy as a ZIP, and check the running file with `lsof -p <pid>`.
+- **A test copy changed the real pointer.** The script that takes the pointer calls out of the copy failed, and the build went on with
+  the real code. Such a script must stop the build when it fails, and the copy must be searched for `CursorServer.apply`,
+  `CursorServer.restore` and `SystemPointer.size =` before it runs.
+- **A ZIP could write far more than it stated.** The size came from the archive's own list, and a wrong list unpacked 400 MB.
+  `ulimit -f` does not stop it on macOS either. `Arrival.unpack` counts what really comes out before it writes anything.
+- **The first letter typed from the cursors got lost.** A text field selects everything when it gets the focus, so “pizza”
+  became “izza”. `FinderBar` puts the caret at the end. A SwiftUI `selection` binding did not do it reliably.
+- **Colors were judged from a few packs, and most of the others were wrong.** White cursors vanished in white edges, black ones
+  became blobs, and in some packs only an accent changed. After a change to `Recolor` or a pack's `color`, render the arrow, link,
+  text, grab and wait cursors of every pack with `color` in all nine swatches, on dark and on white, and look at all of them.
+- **A cursor that starts small took 10 GB.** The window enlarges a cursor by its drawn part, and the first frame was a dot. `ArtCache`
+  now looks at all frames and never enlarges the canvas more than four times past its place. Try sizes from the smallest drawing
+  in the largest canvas.
+- **A vector file ended the app.** macOS follows `<use>` in circles until the stack is full. `VectorUses` looks first. Anything new
+  that reads an SVG from outside must ask it too.
+- **Closing or quitting looked like a hang.** `terminate` inside `windowWillClose` kept the closed window on the screen until the
+  last download ended, and macOS ignores Quit while a sheet is open. Test both with a download that never answers.
+- **A Swift regex stalled the color picker.** It took forty times as long as a loop over the bytes, for every cursor and every step.
+  Measure a drag on Paws, the heaviest pack, after a change to `Recolor` or `ArtCache`.
+- **The owner took a test copy for the app.** It had the same name, and it crashed. A test copy needs its own name and window title,
+  opens no system panels, and the installed app is quit normally before it is replaced.

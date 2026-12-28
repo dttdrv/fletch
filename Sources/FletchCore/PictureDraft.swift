@@ -5,6 +5,8 @@ import Vision
 /// A picture on its way to becoming a cursor.
 public struct PictureDraft: Identifiable, Sendable {
     public let id = UUID()
+    /// The pack it becomes. Saving it again replaces that one.
+    public let packID: String
     public let original: CGImage
     /// The subject without its background, when macOS can find one.
     public let cutout: CGImage?
@@ -20,10 +22,17 @@ public struct PictureDraft: Identifiable, Sendable {
     public var image: CGImage { usesCutout ? cutout ?? original : original }
 
     public init(_ url: URL) throws {
-        guard let image = NSImage(contentsOf: url), image.size.width > 0, image.size.height > 0 else {
-            throw FletchError("Fletch cannot use “\(url.lastPathComponent)”. Try a picture, or .cur, .ani, .cape or .fletch files.")
+        guard let file = try? Data(contentsOf: url, options: .mappedIfSafe), !VectorUses.areTooMany(in: file), let image = NSImage(contentsOf: url) else {
+            throw FletchError("Fletch cannot use “\(url.lastPathComponent)”. Try a picture, or .cur, .ani, .cape, .fletch or .zip files.")
         }
-        // 4 pixels per point at the largest size is as sharp as a pointer gets
+        try self.init(image, name: String(url.deletingPathExtension().lastPathComponent.prefix(40)))
+    }
+
+    public init(_ image: NSImage, name: String) throws {
+        // a small file can unpack into more memory than the Mac has
+        guard image.representations.allSatisfy({ $0.pixelsWide * $0.pixelsHigh <= 1 << 28 }) else { throw FletchError("“\(name)” is too large.") }
+        guard image.size.width > 0, image.size.height > 0 else { throw FletchError("“\(name)” is empty.") }
+        // 8 pixels per point at the largest size is as sharp as a pointer gets
         let scale = min(1024 / max(image.size.width, image.size.height), 8)
         let context = try CGContext.bitmap(width: max(1, Int(image.size.width * scale)), height: max(1, Int(image.size.height * scale)))
         context.interpolationQuality = .high
@@ -33,14 +42,29 @@ public struct PictureDraft: Identifiable, Sendable {
         NSGraphicsContext.current = previous
 
         let drawn = try context.finished()
-        guard let trimmed = Self.trim(drawn) else { throw FletchError("“\(url.lastPathComponent)” is completely transparent.") }
+        guard let trimmed = Self.trim(drawn) else { throw FletchError("There is nothing to see in “\(name)”. It is empty or damaged.") }
         original = trimmed.image
-        name = String(url.deletingPathExtension().lastPathComponent.prefix(40))
+        self.name = name
+        // the same picture gives the same pack, however often it is added
+        packID = "picture-" + Package.checksum(try drawn.png()).prefix(12)
         // a picture that already has a clear background needs no cutting out
         cutout = trimmed.hasClearPixels ? nil : Self.subject(of: drawn).flatMap { Self.trim($0)?.image }
         usesCutout = cutout != nil
         hotspot = .zero
         hotspot = suggestedHotspot
+    }
+
+    /// A picture that is already a pack, to change it. Its background is gone for good.
+    public init?(_ pack: Pack) {
+        guard pack.isPicture, let cursor = pack.manifest.cursors[.arrow], let file = cursor.image, let image = NSImage(contentsOf: pack.folder.appending(path: file)),
+              let pixels = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        packID = pack.id
+        original = pixels
+        cutout = nil
+        usesCutout = false
+        name = pack.manifest.name
+        hotspot = CGPoint(x: cursor.hotspot[0] / cursor.size[0], y: cursor.hotspot[1] / cursor.size[1])
+        length = max(cursor.size[0], cursor.size[1])
     }
 
     /// The solid pixel closest to the top left corner, where an arrow would have its tip.
@@ -56,22 +80,21 @@ public struct PictureDraft: Identifiable, Sendable {
         return best
     }
 
-    public func package() throws -> Package {
-        let image = image
+    private var size: CGSize {
         let ratio = length / Double(max(image.width, image.height))
-        let size = CGSize(width: max(1, Double(image.width) * ratio), height: max(1, Double(image.height) * ratio))
-        guard let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
-            throw FletchError("The picture could not be saved.")
-        }
+        return CGSize(width: max(1, Double(image.width) * ratio), height: max(1, Double(image.height) * ratio))
+    }
+
+    private var click: CGPoint { CGPoint(x: hotspot.x * size.width, y: hotspot.y * size.height) }
+
+    public func package() throws -> Package {
         let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let manifest = Pack.Manifest(
-            id: "picture-" + id.uuidString.prefix(8).lowercased(), name: title.isEmpty ? "My picture" : title, author: "You",
-            backdrop: Self.backdrop(for: image), shadow: nil,
-            cursors: [.arrow: Pack.Cursor(image: "arrow.png", size: size,
-                                          hotspot: CGPoint(x: hotspot.x * size.width, y: hotspot.y * size.height))])
+            id: packID, name: title.isEmpty ? "My picture" : title, author: "You", backdrop: Self.backdrop(for: image),
+            cursors: [.arrow: Pack.Cursor(image: "arrow.png", size: size, hotspot: click)])
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        return Package(files: ["pack.json": try encoder.encode(manifest), "arrow.png": png])
+        return Package(files: ["pack.json": try encoder.encode(manifest), "arrow.png": try image.png()])
     }
 
     // MARK: - pixels
@@ -121,7 +144,7 @@ public struct PictureDraft: Identifiable, Sendable {
         return CIContext().createCGImage(picture, from: picture.extent)
     }
 
-    /// A quiet version of the picture's average colour.
+    /// A quiet version of the picture's average color.
     private static func backdrop(for image: CGImage) -> Pack.Backdrop? {
         guard let context = try? CGContext.bitmap(width: 1, height: 1), let data = context.data else { return nil }
         context.interpolationQuality = .medium
@@ -129,12 +152,15 @@ public struct PictureDraft: Identifiable, Sendable {
         let pixel = data.assumingMemoryBound(to: UInt8.self)
         guard pixel[3] > 0 else { return nil }
         let alpha = Double(pixel[3]) / 255
-        let color = NSColor(srgbRed: Double(pixel[2]) / 255 / alpha, green: Double(pixel[1]) / 255 / alpha, blue: Double(pixel[0]) / 255 / alpha, alpha: 1)
-        func hex(saturation: Double, brightness: Double) -> String {
-            let quiet = NSColor(hue: color.hueComponent, saturation: min(color.saturationComponent, saturation), brightness: brightness, alpha: 1)
-            let c = quiet.usingColorSpace(.sRGB) ?? quiet
-            return String(format: "#%02X%02X%02X", Int(c.redComponent * 255), Int(c.greenComponent * 255), Int(c.blueComponent * 255))
+        return Pack.Backdrop(quiet: NSColor(srgbRed: Double(pixel[2]) / 255 / alpha, green: Double(pixel[1]) / 255 / alpha, blue: Double(pixel[0]) / 255 / alpha, alpha: 1))
+    }
+}
+
+private extension CGImage {
+    func png() throws -> Data {
+        guard let png = NSBitmapImageRep(cgImage: self).representation(using: .png, properties: [:]) else {
+            throw FletchError("The picture could not be saved.")
         }
-        return Pack.Backdrop(light: hex(saturation: 0.35, brightness: 0.9), dark: hex(saturation: 0.45, brightness: 0.34))
+        return png
     }
 }

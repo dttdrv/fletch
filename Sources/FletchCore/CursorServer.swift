@@ -58,11 +58,12 @@ public enum CursorServer {
         return role == .arrow && NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? art.still : art
     }
 
-    /// Draws every cursor sharp enough for `pointerSize`. This is the slow part, so keep it off the main thread.
-    public nonisolated static func prepare(_ pack: Pack, pointerSize: Double) throws -> Prepared {
+    /// Draws every cursor sharp enough for `pointerSize`. This is the slow part, so it runs off the main thread and stops when it is cancelled.
+    public nonisolated static func prepare(_ pack: Pack, pointerSize: Double) async throws -> Prepared {
         let densities = [1, 2, density(pointerSize: pointerSize)]
         var prepared = Prepared()
         for role in pack.manifest.cursors.keys {
+            try Task.checkCancellation()
             guard let art = try art(for: role, of: pack) else { continue }
             let shape = Shape(art)
             let registration = Registration(shape: shape, images: try densities.map { try art.strip(scale: $0, canvas: shape.size) })

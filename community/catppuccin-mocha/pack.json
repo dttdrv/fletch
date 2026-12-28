@@ -6,6 +6,7 @@
   "license": "GPL-2.0-only",
   "source": "https://github.com/catppuccin/cursors",
   "category": "playful",
+  "color": "#CBA6F7",
   "summary": "Mauve with a dark outline.",
   "backdrop": {
     "light": "#8FDCA0",
@@ -175,6 +176,17 @@
       "hotspot": [
         12.0,
         12.0
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        29,
+        29
+      ],
+      "hotspot": [
+        3.94,
+        3.92
       ]
     },
     "context-menu": {

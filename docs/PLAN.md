@@ -20,6 +20,11 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 - The cursors and the pointer size stay without Fletch. Read back on 28 Dec 2026 after more than a day without it, with the
   lid closed twice in between.
 - macOS 27 answers to `IBeamXOR` too, with an 8 x 8 placeholder. `CoreCursorUnregisterAll` does not bring it back.
+- A list of 250 packs is 3.9 MB, and URLSession does not cache one that large. Fletch keeps its version (`gallery.json.etag`)
+  and downloads the list only when it changed. GitHub answers 304 to that.
+- Loading 250 installed packs takes about 0.1 to 0.2 seconds, because images are checked once, when a pack is added.
+- Apple's English word embedding does not know “halloween” or “christmas”. Little words (“going”, “like”) are close to
+  everything, so only the nouns of a pack's name and summary count, up to a distance of 1.
 
 ## What others found, not checked here
 
@@ -40,11 +45,25 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 
 | Decision | Why | What would change it |
 | --- | --- | --- |
-| One window, one page, no settings | Everyone wants the same thing here: another cursor | More packs than one page can hold |
+| One window, one page. The gear only has the pointer size | Everyone wants the same thing here: another cursor | More packs than one page can hold |
+| One field finds and makes cursors: words, colors, pictures, links | Searching, importing and creating were three places for one wish | |
+| Something added is on the pointer at once, and Edit comes after | A form before the result was the slow part | |
+| A pack in the gallery has every cursor. `fletch-tool check` and the gallery build refuse others | A pointer that falls back to the Mac's own looks broken | |
+| No cursors from emoji, since 0.3 | One picture for everything is not a cursor pack. Pictures stay, they are the person's own | |
+| Packs are found by their words, then by meaning, with Apple's word embedding on the Mac | “dessert” finds Chocolate, without a connection or a word list of our own | |
+| Something added gets its id from its content | Two files called “cursors” are two packs, and the same picture twice is one | |
+| A newer version of a pack arrives while the older one is already on | A click must not wait for a server | |
+| Quitting waits for a download, at most 10 seconds | A click right before closing still counts, a dead server does not keep Fletch open | |
+| A light or dark edge that would vanish next to the chosen color takes the opposite side | White on white and black on black cannot be seen | |
+| Shades move in OKLCH and keep their place between black and white | In HSB, yellow turned muddy and black became a blob | |
+| `color` names the main body of the arrow, never an accent. A pack where most cursors do not change has no `color` | “Pink” has to be pink | |
+| Drawing goes through Apple's Image Playground sheet | macOS 27 deprecates drawing without it (`ImageCreator`) | |
+| The pack in use has a card with all its cursors | The owner wants the full show | |
+| A color belongs to a pack on this Mac, it is not a new pack | One pack stays one tile | |
 | Paws is the first pack and the one that is on after installing | It is plain to see that something changed, and the tail moves. Ink looked like the Mac's own arrow | |
 | Closing the window quits. No menu bar icon | The cursor does not need the app | Something that has to run all the time |
 | No plugins, since 0.2 | Trails and ripples need a running app. The code is in the tag `v0.1.0` | People asking for them |
-| Choosing a pack adds Fletch to the login items, choosing macOS removes it | macOS drops cursors at logout. System Settings has the switch, so Fletch needs none | |
+| Choosing a pack adds Fletch to the login items, choosing macOS removes it. A chosen size counts too | macOS drops cursors and the size at logout. Nobody wants to lose them, so there is no switch. If it is off in System Settings, Fletch says so | |
 | At login Fletch looks again for 30 seconds, then quits | macOS may still be setting up its own pointer | A check that shows it is not needed |
 | Installing is one Terminal line | Without a paid certificate, a browser download needs a trip to System Settings | A developer certificate |
 | One click downloads and puts on | Get and then Use were two steps for one wish | |
@@ -61,6 +80,8 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 | `FletchCore/SystemPointer` | Size from System Settings, and whether the pointer colors were changed |
 | `FletchCore/Pack`, `Package` | The pack format and `.fletch` files |
 | `FletchCore/Import*`, `PictureDraft` | `.cur`, `.ani`, `.inf`, `.cape`, pictures |
+| `FletchCore/Arrival` | Files, folders, ZIP files and links, turned into packs |
+| `FletchCore/Meaning`, `Recolor` | Words that are close to each other, packs in another color |
 | `FletchCore/Gallery` | The online index and checksums |
 | `Fletch/AppModel` | Everything the app remembers and does |
 

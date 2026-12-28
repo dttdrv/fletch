@@ -29,6 +29,10 @@ public struct Library: Sendable {
         return contents
     }
 
+    /// The last list from the internet, or the one that came with this version of the app.
+    public var gallery: Gallery? { Gallery(contentsOf: galleryFile) ?? Gallery(contentsOf: bundled.appending(path: "gallery.json")) }
+    public var galleryFile: URL { added.appending(path: "gallery.json") }
+
     @discardableResult
     public func add(_ package: Package) throws -> URL {
         try package.install(into: added.appending(path: "packs"))

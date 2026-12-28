@@ -1,0 +1,294 @@
+{
+  "format": 1,
+  "id": "pharaoh",
+  "name": "Pharaoh",
+  "author": "Lorc, Fletch",
+  "license": "CC-BY-3.0",
+  "source": "https://github.com/game-icons/icons",
+  "category": "classic",
+  "summary": "Gold, lapis and turquoise. A scarab taps its feet while you wait.",
+  "backdrop": {
+    "light": "#EBC9A0",
+    "dark": "#9C8462"
+  },
+  "shadow": {
+    "y": 1,
+    "blur": 2,
+    "opacity": 0.3
+  },
+  "cursors": {
+    "arrow": {
+      "image": "arrow.svg",
+      "size": [
+        21,
+        25
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "link": {
+      "image": "link.svg",
+      "size": [
+        25,
+        27
+      ],
+      "hotspot": [
+        10,
+        3
+      ]
+    },
+    "text": {
+      "image": "text.svg",
+      "size": [
+        16,
+        26
+      ],
+      "hotspot": [
+        8,
+        13
+      ]
+    },
+    "vertical-text": {
+      "image": "vertical-text.svg",
+      "size": [
+        26,
+        16
+      ],
+      "hotspot": [
+        13,
+        8
+      ]
+    },
+    "grab": {
+      "image": "grab.svg",
+      "size": [
+        28,
+        31
+      ],
+      "hotspot": [
+        17,
+        16
+      ]
+    },
+    "grabbing": {
+      "image": "grabbing.svg",
+      "size": [
+        23,
+        21
+      ],
+      "hotspot": [
+        13,
+        8
+      ]
+    },
+    "busy": {
+      "frames": [
+        "busy-01.svg",
+        "busy-02.svg",
+        "busy-03.svg",
+        "busy-04.svg",
+        "busy-05.svg",
+        "busy-06.svg",
+        "busy-07.svg",
+        "busy-08.svg"
+      ],
+      "frameDuration": 0.07,
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "wait": {
+      "frames": [
+        "wait-01.svg",
+        "wait-02.svg",
+        "wait-03.svg",
+        "wait-04.svg",
+        "wait-05.svg",
+        "wait-06.svg",
+        "wait-07.svg",
+        "wait-08.svg"
+      ],
+      "frameDuration": 0.07,
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "crosshair": {
+      "image": "crosshair.svg",
+      "size": [
+        30,
+        30
+      ],
+      "hotspot": [
+        15,
+        15
+      ]
+    },
+    "copy": {
+      "image": "copy.svg",
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "alias": {
+      "image": "alias.svg",
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "not-allowed": {
+      "image": "not-allowed.svg",
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "context-menu": {
+      "image": "context-menu.svg",
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "help": {
+      "image": "help.svg",
+      "size": [
+        27,
+        29
+      ],
+      "hotspot": [
+        3,
+        3
+      ]
+    },
+    "resize-x": {
+      "image": "resize-x.svg",
+      "size": [
+        30,
+        18
+      ],
+      "hotspot": [
+        15,
+        9
+      ]
+    },
+    "resize-y": {
+      "image": "resize-y.svg",
+      "size": [
+        18,
+        30
+      ],
+      "hotspot": [
+        9,
+        15
+      ]
+    },
+    "resize-nwse": {
+      "image": "resize-nwse.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11,
+        11
+      ]
+    },
+    "resize-nesw": {
+      "image": "resize-nesw.svg",
+      "size": [
+        22,
+        22
+      ],
+      "hotspot": [
+        11,
+        11
+      ]
+    },
+    "move": {
+      "image": "move.svg",
+      "size": [
+        34,
+        34
+      ],
+      "hotspot": [
+        17,
+        17
+      ]
+    },
+    "cell": {
+      "image": "cell.svg",
+      "size": [
+        24,
+        24
+      ],
+      "hotspot": [
+        12,
+        12
+      ]
+    },
+    "zoom-in": {
+      "image": "zoom-in.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        11,
+        11
+      ]
+    },
+    "zoom-out": {
+      "image": "zoom-out.svg",
+      "size": [
+        27,
+        27
+      ],
+      "hotspot": [
+        11,
+        11
+      ]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-Converted from https://github.com/talwat/everforest-cursors, commit cb2e4d61573358b829c35131f7e70df145e27a72, to the Fletch pack format, December 2026.
+Converted from https://github.com/talwat/everforest-cursors, commit cb2e4d61573358b829c35131f7e70df145e27a72, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright talwat. Based on phinger-cursors by Philipp Schaffrath, https://github.com/phisch/phinger-cursors.
 
 Attribution-ShareAlike 4.0 International

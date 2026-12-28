@@ -1,4 +1,4 @@
-Converted from https://github.com/3zet/gruppled-svg, commit 7d65d370bd6e6a9749738a99619553b0c88fa53a, to the Fletch pack format, December 2026.
+Converted from https://github.com/3zet/gruppled-svg, commit 7d65d370bd6e6a9749738a99619553b0c88fa53a, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright 2008 Craig Laparo (gruppler) for the original bitmaps, 3zet for the vector version. This is the black variant.
 
 GNU GENERAL PUBLIC LICENSE

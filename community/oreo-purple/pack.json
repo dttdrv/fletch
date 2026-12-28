@@ -6,6 +6,7 @@
   "license": "GPL-2.0-only",
   "source": "https://github.com/varlesh/oreo-cursors",
   "category": "playful",
+  "color": "#7E57C2",
   "summary": "Round purple drops with soft hands and a slow spinner.",
   "backdrop": {
     "light": "#FFD0DC",
@@ -199,6 +200,17 @@
       "hotspot": [
         11.0,
         11.0
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        20,
+        24
+      ],
+      "hotspot": [
+        4.67,
+        3.0
       ]
     },
     "context-menu": {

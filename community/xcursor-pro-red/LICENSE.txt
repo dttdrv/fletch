@@ -1,4 +1,4 @@
-Converted from https://github.com/ful1e5/XCursor-pro, commit cf54774f2fe3a088ecbef8a69c52f7358db6bbf6, to the Fletch pack format, December 2026.
+Converted from https://github.com/ful1e5/XCursor-pro, commit cf54774f2fe3a088ecbef8a69c52f7358db6bbf6, to the Fletch pack format, December 2026. The cursor "remove" was added: the arrow with a red cross.
 Copyright Abdulkaiz Khatri. This is the red variant.
 
 GNU GENERAL PUBLIC LICENSE

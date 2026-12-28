@@ -15,6 +15,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/Fletch" "$app/Contents/MacOS/"
 cp -R packs "$app/Contents/Resources/"
+cp gallery/index.json "$app/Contents/Resources/gallery.json"
 if [[ ! dist/Fletch.icns -nt design/icon.svg ]]; then
   swift scripts/icon.swift design/icon.svg dist/Fletch.iconset
   iconutil -c icns dist/Fletch.iconset -o dist/Fletch.icns

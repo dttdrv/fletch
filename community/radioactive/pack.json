@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/alvatip/radioactive",
   "category": "playful",
+  "color": "#FDD813",
   "summary": "Warning sign yellow, with a trefoil that spins while you wait.",
   "backdrop": {
     "light": "#B7ABDD",

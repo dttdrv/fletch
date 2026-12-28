@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "source": "https://github.com/vinceliuice/Graphite-cursors",
   "category": "minimal",
+  "color": "#FFFFFF",
   "summary": "White drops with a gray outline.",
   "backdrop": {
     "light": "#B0408A",
@@ -197,6 +198,17 @@
       "hotspot": [
         11.5,
         11.5
+      ]
+    },
+    "remove": {
+      "image": "remove.svg",
+      "size": [
+        24,
+        25
+      ],
+      "hotspot": [
+        3.76,
+        4.28
       ]
     },
     "context-menu": {

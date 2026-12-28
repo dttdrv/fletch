@@ -2,7 +2,12 @@
 <p align="center">New cursors for your Mac. Point at one to try it. Click to keep it.</p>
 
 <p align="center">
-  <img src="docs/demo.gif" width="800" alt="The pointer moves over cursor packs in Fletch and turns into each one. A click keeps the cat arrow with its moving tail. The Fletch window closes and the cat arrow stays.">
+  <a href="https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4"><picture><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/film.avif"><img src="docs/film.jpg" width="838" alt="A black Mac arrow turns into jelly, a paper plane, pixels, a cat, neon, a watermelon and a banana. Someone types pizza and it is a slice of pizza. Then more than 200 cursors around the words 200+ cursors."></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/dttdrv/fletch/releases/download/v0.3.0/fletch-launch.mp4"><b>Watch the film with sound</b></a> (32 seconds)<br>
+  <sub>Music: "Office Plants" by 1000 Handz (1000Handz.com), CC BY 4.0, edited. https://creativecommons.org/licenses/by/4.0/</sub>
 </p>
 
 <p align="center">
@@ -12,11 +17,11 @@
 
 - **The whole Mac changes**, in every app. No permissions to grant.
 - **Nothing keeps running.** Close the window and Fletch is gone. The cursor stays, also after a restart.
-- **51 packs in one window.** One click and it is on your pointer.
-- **Any picture** can be a cursor. Drop it on the window. Fletch removes the background.
-- **Bring your own.** Drop Windows cursors (`.cur`, `.ani`, a theme folder) or a Mousecape `.cape`.
-
-![The Fletch window with the Paws pack on](docs/fletch.png)
+- **More than 200 packs in one window.** One click and it is on your pointer. Many come in any color.
+- **Every pack is complete.** Links, text, dragging, resizing, waiting: all 23 cursors match.
+- **One field finds it.** Type “pizza”, “spooky” or “pink”. Pink shows every pack that can be pink.
+- **Paste a picture or a link** and it is your cursor. Fletch removes the background.
+- **Bring your own.** Drop Windows cursors (`.cur`, `.ani`, a theme folder or its ZIP) or a Mousecape `.cape`.
 
 ## Install
 
@@ -48,7 +53,7 @@ Click **macOS**, the first one in the list. To remove Fletch, do that, then move
   Reset Colors there.
 - **macOS updates.** Apple has no public way to change the system pointer, so Fletch uses a private one, and an update can
   break it. If macOS refuses a cursor, Fletch puts the originals back and tells you.
-- **Internet.** Fletch reads its list of packs from this repository and downloads the ones you try. It sends nothing else.
+- **Internet.** Fletch reads its list of packs from this repository and downloads the ones you try. A link you paste is opened too. It sends nothing else.
 - **Own pointers.** Some apps and games draw their own. Fletch cannot change those.
 - After you go back to macOS, the spinning wait cursor has 24 steps instead of 30 until you log out.
 
