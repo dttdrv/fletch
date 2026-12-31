@@ -16,6 +16,11 @@ public struct Library: Sendable {
         public var problems: [String] = []
     }
 
+    /// Installing and removing packs both replace whole folders.
+    public var packsChanged: Date? {
+        try? added.appending(path: "packs").resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+    }
+
     public func load() -> Contents {
         var contents = Contents()
         for root in [bundled, added] {

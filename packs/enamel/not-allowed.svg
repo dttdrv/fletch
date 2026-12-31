@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<defs><linearGradient id="glaze" x1="0%" y1="0%" x2="65%" y2="100%"><stop stop-color="#6572B4"/><stop offset="0.5" stop-color="#253064"/><stop offset="1" stop-color="#181E47"/></linearGradient></defs>
+<path d="M5 4 20 16 13.1 16.4 16.6 23.2 12.8 25.1 9.3 18.1 4.7 23Z" fill="#FFFAED" stroke="#FFFAED" stroke-width="2.7" stroke-linejoin="round"/>
+<path d="M5 4 20 16 13.1 16.4 16.6 23.2 12.8 25.1 9.3 18.1 4.7 23Z" fill="url(#glaze)" stroke="#12162E" stroke-width="0.7" stroke-linejoin="round"/>
+<path d="M6.6 7.3 16.1 14.8 11 15.1Z" fill="#FFBD79"/><path d="M6.6 7.3 13 13.4 11 15.1Z" fill="#FFE2B5"/><path d="M6.6 7.3 8.7 15.1 6.4 18.4Z" fill="#8796E0"/><path d="M11.5 18.3 13.9 23" fill="none" stroke="#FFBD79" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="22.8" cy="22.5" r="6.6" fill="#B52B38" stroke="#FFFAED" stroke-width="1.8"/><circle cx="22.8" cy="22.5" r="5.9" fill="none" stroke="#FFBD79" stroke-width="0.9"/><path d="M19.2 18.9 26.4 26.1" fill="none" stroke="#FFFAED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

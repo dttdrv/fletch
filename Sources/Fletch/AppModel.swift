@@ -1,5 +1,6 @@
 import FletchCore
 import Observation
+import OSLog
 import ServiceManagement
 import SwiftUI
 
@@ -27,7 +28,15 @@ final class AppModel {
     /// What someone is looking for: words, a color or a link.
     var query = "" { didSet { if query != oldValue { search(after: oldValue) } } }
     private(set) var found: [Shelf] = []
-    var shown: [Shelf] { isSearching ? found : shelves }
+    var shown: [Shelf] { isSearching ? found : arranged }
+
+    enum GalleryOrder: String { case category, name, installed }
+    var galleryOrder: GalleryOrder {
+        didSet {
+            defaults.set(galleryOrder.rawValue, forKey: "galleryOrder")
+            arrange()
+        }
+    }
     /// Something is on its way from a link or a file.
     private(set) var isAdding = false
 
@@ -35,6 +44,17 @@ final class AppModel {
     private(set) var online: [Gallery.Item] = []
     /// The pack that is being downloaded.
     private(set) var busy: String?
+
+    private(set) var rules: [AppRule] = []
+    @ObservationIgnored private var frontApp: String?
+    @ObservationIgnored private var libraryDate: Date?
+    private static let log = Logger(subsystem: "dev.fletch.app", category: "Pointer")
+    @ObservationIgnored private let prepared = NSCache<NSString, PreparedPack>()
+
+    private final class PreparedPack {
+        let value: CursorServer.Prepared
+        init(_ value: CursorServer.Prepared) { self.value = value }
+    }
 
     private(set) var activePackID: String?
     private(set) var pointerSize = SystemPointer.size
@@ -57,14 +77,20 @@ final class AppModel {
 
     init(library: Library) {
         self.library = library
+        prepared.totalCostLimit = 32 << 20
+        galleryOrder = GalleryOrder(rawValue: defaults.string(forKey: "galleryOrder") ?? "") ?? .category
+        rules = defaults.stored("appRules") ?? []
+        frontApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         online = library.gallery?.items ?? []
         readChoices()
         problem = reload().first
+        if !rules.isEmpty { switchPointer() }
         refresh()
     }
 
     private func readChoices() {
-        activePackID = defaults.string(forKey: "activePack")
+        let current = defaults.string(forKey: "activePack")
+        if current != activePackID { activePackID = current }
         checksums = defaults.stored("checksums") ?? [:]
         chosenSize = defaults.stored("pointerSize")
         colors = defaults.stored("packColors") ?? [:]
@@ -73,20 +99,48 @@ final class AppModel {
     /// Someone may come back from System Settings, or from another copy of Fletch that is open too. The last choice counts, so this
     /// copy must not put its own back.
     func comeBack() {
+        let previous = activePackID, oldColors = colors, oldChecksums = checksums
         readChoices()
-        reload()
+        if libraryDate != library.packsChanged || oldColors != colors || oldChecksums != checksums || previous != activePackID {
+            reload()
+        }
+        activate(Bundle.main.bundleIdentifier)
         refresh()
     }
 
     // MARK: - cursors
 
     /// Every pack there is to choose from. One keeps its place when it is downloaded.
-    var shelves: [Shelf] {
+    // search always uses the original category names and ranking
+    private var shelves: [Shelf] = []
+    private var arranged: [Shelf] = []
+
+    private func arrange() {
+        guard galleryOrder != .category else { arranged = shelves; return }
+        let choices = shelves.flatMap(\.choices).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        if galleryOrder == .name {
+            arranged = [Shelf(id: "all cursors", choices: choices)]
+            return
+        }
+        var installed: [Choice] = [.system], available: [Choice] = []
+        for choice in choices {
+            switch choice {
+            case .system: break
+            case .installed: installed.append(choice)
+            case .online: available.append(choice)
+            }
+        }
+        arranged = [Shelf(id: "installed", choices: installed)]
+        if !available.isEmpty { arranged.append(Shelf(id: "gallery", choices: available)) }
+    }
+
+    private func rebuildShelves() {
         let packs = packs.filter { $0.id == activePackID || !isOutdated($0) }
         let installed = Dictionary(uniqueKeysWithValues: packs.map { ($0.id, $0) })
         let bundled = packs.filter { !canRemove($0.folder) }
-        let listed = Set(bundled.map(\.id) + online.map(\.id))
-        let gallery = online.filter { item in !bundled.contains { $0.id == item.id } }
+        let bundledIDs = Set(bundled.map(\.id))
+        let listed = bundledIDs.union(online.map(\.id))
+        let gallery = online.filter { !bundledIDs.contains($0.id) }
         let added = packs.filter { !listed.contains($0.id) }
 
         let catalog = bundled.map { (category: $0.manifest.category, choice: Choice.installed($0)) }
@@ -97,7 +151,9 @@ final class AppModel {
         var shelves = Shelf.categories.map { category in Shelf(id: category, choices: catalog.filter { $0.category == category }.map(\.choice)) }
         shelves[0].choices.insert(.system, at: 0)
         if !own.isEmpty { shelves.insert(Shelf(id: "yours", choices: own), at: 0) }
-        return shelves.filter { !$0.choices.isEmpty }
+        self.shelves = shelves.filter { !$0.choices.isEmpty }
+        arrange()
+        rebuildSearch()
     }
 
     /// The gallery has changed or dropped this pack since it was downloaded. What someone made or added has no checksum here.
@@ -117,8 +173,6 @@ final class AppModel {
     var activePack: Pack? { packs.first { $0.id == activePackID } }
     var activeChoice: Choice { activePack.map(Choice.installed) ?? .system }
 
-    func isActive(_ choice: Choice) -> Bool { choice.id == activeChoice.id }
-
     func isBusy(_ choice: Choice) -> Bool {
         if case .online(let item) = choice { item.id == busy } else { false }
     }
@@ -127,9 +181,8 @@ final class AppModel {
         stopDownloading()
         switch choice {
         case .system:
-            applying?.cancel()
-            attempt { try CursorServer.restore() }
             setActive(nil)
+            switchPointer()
         case .installed(let pack):
             use(pack)
             updateActivePack()
@@ -145,10 +198,61 @@ final class AppModel {
 
     // MARK: - search
 
+    private struct SearchEntry {
+        let choice: Choice
+        let name: String
+        let words: [String]
+    }
+
+    private struct RelatedSearch {
+        let task: Task<Void, Never>
+        var submitted = false
+    }
+
+    @ObservationIgnored private var searchIndex: [SearchEntry]?
+    private var related: RelatedSearch?
+    var isFindingRelated: Bool { related != nil }
+
+    private func entries() -> [SearchEntry] {
+        if let searchIndex { return searchIndex }
+        let entries = shelves.flatMap { shelf in
+            shelf.choices.map { choice in
+                let text = [choice.name, shelf.id, choice.summary ?? "", choice.credit ?? ""].joined(separator: " ")
+                return SearchEntry(choice: choice, name: choice.name.lowercased(), words: Self.words(in: text))
+            }
+        }
+        searchIndex = entries
+        return entries
+    }
+
+    private func rebuildSearch() {
+        searchIndex = nil
+        guard isSearching else { return }
+        let submitted = related?.submitted == true
+        search(after: query)
+        if submitted { useFirstResult() }
+    }
+
+    /// Return can arrive while the Mac is still looking up the word.
+    func useFirstResult() {
+        if let first = found.first?.choices.first { use(first) }
+        else { related?.submitted = true }
+    }
+
+    private func finishSearch() async {
+        while let related, related.submitted { await related.task.value }
+    }
+
     /// A link that was pasted is fetched right away. Typing one ends with Return.
     private func search(after old: String) {
-        if link != nil, query.count > old.count + 1 { return addLink() }
-        found = link == nil ? results(for: query) : []
+        related?.task.cancel()
+        related = nil
+        if link != nil {
+            if query.count > old.count + 1 { return addLink() }
+            found = []
+        } else {
+            found = results(for: query)
+        }
     }
 
     var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
@@ -174,26 +278,37 @@ final class AppModel {
     private func results(for query: String) -> [Shelf] {
         let wanted = Self.words(in: query)
         guard let last = wanted.last else { return [] }
-        let everything = shelves.flatMap { shelf in
-            shelf.choices.map { (choice: $0, name: $0.name.lowercased(), words: Self.words(in: [$0.name, shelf.id, $0.summary ?? "", $0.credit ?? ""].joined(separator: " "))) }
-        }
+        let everything = entries()
         let color = PointerColor(query)
         let painted = color.map { color in everything.compactMap { $0.choice.painted(color.hex) } } ?? []
 
         let matches = everything.filter { entry in wanted.allSatisfy { word in entry.name.contains(word) || entry.words.contains { $0.hasPrefix(word) } } }
         // “cat” is a cat before it is Catppuccin, and “pizza” is Pizza before it is Slice Of Pizza
         let whole = matches.filter { $0.words.contains(last) }, begun = matches.filter { !$0.words.contains(last) }
-        var cursors = [whole, begun].flatMap { group in
+        let cursors = [whole, begun].flatMap { group in
             group.filter { $0.name.contains(last) }.sorted { $0.name.count < $1.name.count } + group.filter { !$0.name.contains(last) }
         }
         if cursors.isEmpty, painted.isEmpty, last.count > 2 {
             // “dessert” is close to “chocolate”
-            cursors = everything.compactMap { entry in Meaning.distance(from: last, to: entry.choice.name + ". " + (entry.choice.summary ?? "")).map { (entry, $0) } }
-                .sorted { $0.1 < $1.1 }.map(\.0)
+            related = RelatedSearch(task: Task { [weak self] in
+                let texts = everything.map { $0.choice.name + ". " + ($0.choice.summary ?? "") }
+                let matches = await Meaning.shared.matches(for: last, in: texts)
+                guard !Task.isCancelled, let self else { return }
+                let submitted = self.related?.submitted == true
+                self.related = nil
+                guard !matches.isEmpty else { return }
+                self.found = Self.resultShelves(matches.map { everything[$0].choice })
+                if submitted { self.useFirstResult() }
+            })
+            return []
         }
+        return Self.resultShelves(cursors.map(\.choice), painted: painted, color: color)
+    }
+
+    private static func resultShelves(_ cursors: [Choice], painted: [Choice] = [], color: PointerColor? = nil) -> [Shelf] {
         var shown = Set(painted.map(\.id))
         return [Shelf(id: color?.name ?? "", choices: painted),
-                Shelf(id: "cursors", choices: cursors.map(\.choice).filter { shown.insert($0.id).inserted })].filter { !$0.choices.isEmpty }
+                Shelf(id: "cursors", choices: cursors.filter { shown.insert($0.id).inserted })].filter { !$0.choices.isEmpty }
     }
 
     private static func words(in text: String) -> [String] { text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init) }
@@ -202,10 +317,12 @@ final class AppModel {
 
     /// Nil brings the pack's own color back.
     func setColor(_ hex: String?, of pack: Pack) {
+        guard colors[pack.id] != hex else { return }
         paint(pack.id, hex)
-        guard activePackID == pack.id, let pack = activePack else { return }
+        rebuildShelves()
+        guard activePackID == pack.id else { return }
         // the color picker sends many on the way
-        apply(pack, after: .milliseconds(60)) {}
+        switchPointer(after: .milliseconds(60))
     }
 
     private func paint(_ id: String, _ hex: String?) {
@@ -271,6 +388,7 @@ final class AppModel {
             continuation.finish()
         }
         Task {
+            await finishSearch()
             await adding?.value
             await downloading?.value
             await applying?.value
@@ -301,44 +419,108 @@ final class AppModel {
         pointerSize = SystemPointer.size
 
         hasChosenColors = SystemPointer.hasChosenColors
-        guard let pack = activePack else { return }
-        if (try? CursorServer.isApplied(pack, pointerSize: pointerSize)) != true {
+        guard let pack = effectivePack else { return }
+        guard applying == nil else { return }
+        if !CursorServer.isApplied(pack, pointerSize: pointerSize) {
             // the choice stays even if it fails now, for example right after login
-            apply(pack) {}
+            switchPointer()
         }
     }
 
-    private func use(_ pack: Pack) {
-        if pack.color != colors[pack.id] { paint(pack.id, pack.color) }
-        setActive(pack.id)
-        apply(pack) { self.setActive(nil) }
+    // MARK: - app switching
+
+    private var rule: AppRule? { rules.first { $0.id == frontApp } }
+
+    private var effectivePack: Pack? {
+        guard let rule else { return activePack }
+        guard let id = rule.packID else { return nil }
+        return packs.first { $0.id == id } ?? activePack
     }
 
-    private func apply(_ pack: Pack, after delay: Duration = .zero, orElse giveUp: @escaping () -> Void) {
+    func setRule(_ rule: AppRule) {
+        if let index = rules.firstIndex(where: { $0.id == rule.id }) { rules[index] = rule }
+        else { rules.append(rule) }
+        saveRules()
+    }
+
+    func removeRule(_ rule: AppRule) {
+        rules.removeAll { $0.id == rule.id }
+        saveRules()
+    }
+
+    private func saveRules() {
+        defaults.store(rules, "appRules")
+        updateLoginItem()
+        if rules.isEmpty { prepared.removeAllObjects() }
+        if frontApp != Bundle.main.bundleIdentifier { switchPointer() }
+    }
+
+    func activate(_ bundleID: String?) {
+        guard bundleID != frontApp else { return }
+        let previous = effectivePack?.id
+        frontApp = bundleID
+        if previous != effectivePack?.id { switchPointer() }
+    }
+
+    private func use(_ pack: Pack) {
+        if pack.color != colors[pack.id] {
+            paint(pack.id, pack.color)
+            rebuildShelves()
+        }
+        setActive(pack.id)
+        switchPointer()
+    }
+
+    private func switchPointer(after delay: Duration = .zero) {
         applying?.cancel()
+        applying = nil
+        guard let pack = effectivePack else {
+            attempt { try CursorServer.restore() }
+            return
+        }
         let pointerSize = pointerSize
+        let key = "\(Choice.installed(pack).artID)|\(CursorServer.density(pointerSize: pointerSize))|\(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)" as NSString
+        let isOverride = rule != nil
         applying = Task {
+            defer { if !Task.isCancelled { applying = nil } }
             do {
-                try await Task.sleep(for: delay)
-                let drawn = try await CursorServer.prepare(pack, pointerSize: pointerSize)
-                guard !Task.isCancelled else { return }
+                if delay != .zero { try await Task.sleep(for: delay) }
+                try Task.checkCancellation()
+                let drawn: CursorServer.Prepared
+                if let cached = prepared.object(forKey: key) {
+                    drawn = cached.value
+                } else {
+                    drawn = try await CursorServer.prepare(pack, pointerSize: pointerSize)
+                    try Task.checkCancellation()
+                    if !rules.isEmpty { prepared.setObject(PreparedPack(drawn), forKey: key, cost: drawn.byteCount) }
+                }
                 try CursorServer.apply(drawn)
-            } catch is CancellationError {
+                if !rules.isEmpty {
+                    Self.log.notice("Verified cursor registrations for \(isOverride ? "app" : "global", privacy: .public) pack")
+                }
             } catch {
-                giveUp()
+                guard !Task.isCancelled else { return }
+                if isOverride {
+                    frontApp = nil
+                    switchPointer()
+                } else {
+                    attempt { try CursorServer.restore() }
+                }
                 problem = error.localizedDescription
             }
         }
     }
 
     private func setActive(_ id: String?) {
+        let previous = activePack
         activePackID = id
         defaults.set(id, forKey: "activePack")
+        if previous.map(isOutdated) == true || activePack.map(isOutdated) == true { rebuildShelves() }
         updateLoginItem()
     }
 
     /// macOS drops custom cursors and the size at logout. Fletch then opens for a moment at the next login, without a window.
-    private var needsLogin: Bool { Installation.isInApplications && (activePackID != nil || chosenSize != nil) }
+    private var needsLogin: Bool { Installation.isInApplications && (activePackID != nil || chosenSize != nil || !rules.isEmpty) }
 
     private func updateLoginItem() {
         let login = SMAppService.mainApp
@@ -397,7 +579,7 @@ final class AppModel {
     private func fetchGallery() async {
         guard let gallery = try? await Gallery.fetch(from: Self.galleryURL, keepingIn: library.galleryFile) else { return }
         online = gallery.items
-        search(after: query)
+        rebuildShelves()
     }
 
     // MARK: - adding and removing
@@ -461,7 +643,14 @@ final class AppModel {
 
     func remove(_ pack: Pack) {
         if activePackID == pack.id { use(.system) }
-        attempt { try library.remove(pack.folder) }
+        do { try library.remove(pack.folder) } catch {
+            problem = error.localizedDescription
+            return
+        }
+        if rules.contains(where: { $0.packID == pack.id }) {
+            rules.removeAll { $0.packID == pack.id }
+            saveRules()
+        }
         paint(pack.id, nil)
         checksums[pack.id] = nil
         drafts[pack.id] = nil
@@ -496,12 +685,14 @@ final class AppModel {
     /// Returns what could not be read.
     @discardableResult
     private func reload() -> [String] {
+        libraryDate = library.packsChanged
         let contents = library.load()
         packs = contents.packs.map { pack in
             var pack = pack
             pack.color = pack.manifest.color == nil ? nil : colors[pack.id]
             return pack
         }
+        rebuildShelves()
         return contents.problems
     }
 

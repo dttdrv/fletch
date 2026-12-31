@@ -21,6 +21,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = makeMainMenu()
         model.start()
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(activated(_:)),
+            name: NSWorkspace.didActivateApplicationNotification, object: nil)
         if Installation.hasJustInstalled { Task { await Installation.ejectDiskImage() } }
 
         let event = NSAppleEventManager.shared().currentAppleEvent
@@ -30,7 +32,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Task {
             await model.returnAfterLogin()
             // from the run loop, because quitting waits for a task and this one would be in its way
-            if window == nil { NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0) }
+            if window == nil, model.rules.isEmpty { NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0) }
         }
     }
 
@@ -44,13 +46,20 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return false
     }
 
-    func applicationDidBecomeActive(_ notification: Notification) {
-        model.comeBack()
+    @objc private func activated(_ notification: Notification) {
+        guard !isQuitting, !model.rules.isEmpty,
+              let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+        model.activate(app.bundleIdentifier)
     }
 
-    /// The cursors stay on without Fletch, so nothing has to keep running.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        if !isQuitting { model.comeBack() }
+    }
+
+    /// Explicit Quit always leaves the global cursor on.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         isQuitting = true
+        model.activate(nil)
         window?.orderOut(nil)
         Task {
             await model.finishChanges()
@@ -64,6 +73,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func showWindow() {
         isQuitting = false
+        model.activate(Bundle.main.bundleIdentifier)
         // at login there is no window, and no Dock icon either
         NSApp.setActivationPolicy(.regular)
         if window == nil {
@@ -87,6 +97,12 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        if !model.rules.isEmpty {
+            window = nil
+            model.showsSettings = false
+            NSApp.setActivationPolicy(.accessory)
+            return
+        }
         // after the window is gone. It would stay in front, dead, until the last change is finished
         NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
     }

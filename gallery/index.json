@@ -459,6 +459,63 @@
     {
       "author" : "Fletch",
       "backdrop" : {
+        "dark" : "#51418A",
+        "light" : "#B7ACFF"
+      },
+      "bytes" : 111151,
+      "category" : "playful",
+      "color" : "#78EFCE",
+      "file" : "axolotl.fletch",
+      "id" : "axolotl",
+      "kind" : "pack",
+      "license" : "CC0-1.0",
+      "name" : "Axolotl",
+      "previews" : {
+        "arrow" : {
+          "hotspot" : [
+            3,
+            3
+          ],
+          "image" : "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMCIgdmlld0JveD0iMCAwIDMyIDMwIj4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTEzIDE3QzEyIDIzIDE1IDI3LjcgMjEuMSAyNi41QzI0LjggMjUuOCAyOCAyMi45IDI4LjEgMTkuN1EyNi45IDIxIDI0LjggMjAuOEMyMi41IDIwLjYgMjEgMjMuNyAxOC45IDIxLjdMMTguNiAxN1oiIGZpbGw9IiM3OEVGQ0UiIHN0cm9rZT0iIzIzMjIzNyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHBhdGggZD0iTTE0LjEgMjFRMTggMjggMjYuNSAyMlEyMCAyOS42IDE0LjEgMjJaIiBmaWxsPSIjNDBDOUIwIi8+CjxwYXRoIGQ9Ik0xMi41IDE3UTcgMTkuNSA4LjkgMjIuNVExMC40IDI0LjQgMTMuMyAyMC41TTE4LjUgMTdRMTcgMjMgMjAuMSAyMi41UTIyLjIgMjIuMyAyMS41IDE3WiIgZmlsbD0iIzc4RUZDRSIgc3Ryb2tlPSIjMjMyMjM3IiBzdHJva2Utd2lkdGg9IjEuMzIiLz4KPHBhdGggZD0iTTEwIDEwUTUgOSAzIDNROS41IDQgMTIuNSA5TDIyIDEwUTI0IDQgMjcuNiA1UTI4LjkgNi43IDI1LjggMTBRMzAuMyA4LjYgMzAgMTFRMjkuOSAxMi43IDI2LjQgMTNRMzAgMTUgMjguMSAxNi44UTI2LjggMTcuOCAyMiAxNUwxMCAxNVE0LjIgMTguMyAzLjkgMTUuNlEzLjUgMTQuMyA2LjcgMTIuOVExLjUgMTIuMyAyLjIgOS44UTIuNyA4LjUgNyA5LjdaIiBmaWxsPSIjRkY3Mjk1IiBzdHJva2U9IiMyMzIyMzciIHN0cm9rZS13aWR0aD0iMS4zNSIvPgo8cGF0aCBkPSJNNi4zIDUuM0w5LjEgNy42TTI0LjcgOC43bDEuNS0yIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkM2REQiIHN0cm9rZS13aWR0aD0iMC45NSIvPgo8cGF0aCBkPSJNNy4yIDE0QzcuMiAxMC4xIDEwLjIgNy4xIDE2IDcuMUMyMS44IDcuMSAyNC44IDEwLjEgMjQuOCAxNEMyNC44IDE3LjkgMjEuMyAxOS4zIDE2IDE5LjNDMTAuNyAxOS4zIDcuMiAxNy45IDcuMiAxNFoiIGZpbGw9IiM3OEVGQ0UiIHN0cm9rZT0iIzIzMjIzNyIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHBhdGggZD0iTTguMiAxNVExNS42IDE5LjYgMjMuOCAxNVEyMyAxOC42IDE2IDE4LjZROSAxOC42IDguMiAxNSIgZmlsbD0iIzQwQzlCMCIvPgo8cGF0aCBkPSJNMTEuNSAxMFExMy4zIDguOSAxNS44IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0M5RkZFQSIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KPGNpcmNsZSBjeD0iMTEuNDUiIGN5PSIxMy4yIiByPSIxLjUyIiBmaWxsPSIjMjMyMjM3Ii8+PGNpcmNsZSBjeD0iMTEuMDMiIGN5PSIxMi43MyIgcj0iMC40NSIgZmlsbD0iI0ZGRkZGRiIvPgo8Y2lyY2xlIGN4PSIyMC41NSIgY3k9IjEzLjIiIHI9IjEuNTIiIGZpbGw9IiMyMzIyMzciLz48Y2lyY2xlIGN4PSIyMC4xMyIgY3k9IjEyLjczIiByPSIwLjQ1IiBmaWxsPSIjRkZGRkZGIi8+CjxwYXRoIGQ9Ik0xNC40IDE0LjZRMTYgMTYuNiAxNy42IDE0LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIzMjIzNyIgc3Ryb2tlLXdpZHRoPSIxLjA1Ii8+CjxwYXRoIGQ9Ik05LjggMTUuNmgxLjI1TTIwLjk1IDE1LjZoMS4yNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkY3Mjk1IiBzdHJva2Utd2lkdGg9IjEuMjUiLz4KPC9nPgo8L3N2Zz4K",
+          "size" : [
+            32,
+            30
+          ]
+        },
+        "link" : {
+          "hotspot" : [
+            13.4,
+            3.2
+          ],
+          "image" : "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTggMjFMNC45IDE1LjhDMy41IDEzLjEgNi41IDExIDguNSAxMy4xTDExIDE1LjdWNS44QzExIDIuMiAxNS44IDIuMiAxNS44IDUuOFYxMS4xUTE5IDkgMjAuMiAxMi4zUTIzLjggMTAuNiAyNC41IDE0LjJDMjcgMTMgMjguNiAxNS4zIDI3LjQgMTlMMjUuNSAyMy42UTIzLjYgMjcuOCAxNy44IDI3LjhIMTRRMTAuMiAyNy44IDggMjFaIiBmaWxsPSIjNzhFRkNFIiBzdHJva2U9IiMyMzIyMzciIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxwYXRoIGQ9Ik0xMCAyM1ExNyAyNiAyMyAyMFEyMSAyNS42IDE3IDI2SDEzUTExLjQgMjUuOCAxMCAyMyIgZmlsbD0iIzQwQzlCMCIvPgo8cGF0aCBkPSJNMTUuOCAxMC44VjE0TTIwLjIgMTJWMTQuNk0yNC40IDE0VjE1LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIzMjIzNyIgc3Ryb2tlLXdpZHRoPSIxLjI1Ii8+CjxwYXRoIGQ9Ik0xMS43IDIzUTE1IDI1LjEgMjAuOSAyMi4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjcyOTUiIHN0cm9rZS13aWR0aD0iMS44Ii8+PGNpcmNsZSBjeD0iMTMuNCIgY3k9IjYuMyIgcj0iMS4zNiIgZmlsbD0iI0ZGNzI5NSIvPgo8L2c+Cjwvc3ZnPgo=",
+          "size" : [
+            32,
+            32
+          ]
+        },
+        "text" : {
+          "hotspot" : [
+            16,
+            16
+          ],
+          "image" : "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KPGcgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTEwIDZRMTAgMyAxMyA0TDE2IDVMMTkgNFEyMiAzIDIyIDZRMjIgOCAxOSA3LjRMMTcuNCA3VjI1TDE5IDI0LjZRMjIgMjQgMjIgMjZRMjIgMjkgMTkgMjhMMTYgMjdMMTMgMjhRMTAgMjkgMTAgMjZRMTAgMjQgMTMgMjQuNkwxNC42IDI1VjdMMTMgNy40UTEwIDggMTAgNloiIGZpbGw9IiM3OEVGQ0UiIHN0cm9rZT0iIzIzMjIzNyIgc3Ryb2tlLXdpZHRoPSIxLjM1Ii8+PHBhdGggZD0iTTEyIDUuN0wxMyA1LjlNMTkgMjYuMUwyMCAyNi4zIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRjcyOTUiIHN0cm9rZS13aWR0aD0iMS40NSIvPgo8L2c+Cjwvc3ZnPgo=",
+          "size" : [
+            32,
+            32
+          ]
+        }
+      },
+      "sha256" : "3d71a9676ac1b4448d6c3b92b2e47a694fd7b1f0025380578e384e814aa2a174",
+      "shadow" : {
+        "blur" : 1.6,
+        "opacity" : 0.26,
+        "y" : 1
+      },
+      "summary" : "A mint axolotl points with a pink gill and blows bubbles while you wait."
+    },
+    {
+      "author" : "Fletch",
+      "backdrop" : {
         "dark" : "#A19680",
         "light" : "#F0E4CC"
       },
@@ -3853,6 +3910,63 @@
         "y" : 1
       },
       "summary" : "Black, with only the edge of the light showing."
+    },
+    {
+      "author" : "Fletch",
+      "backdrop" : {
+        "dark" : "#B68061",
+        "light" : "#F2C49B"
+      },
+      "bytes" : 100331,
+      "category" : "classic",
+      "color" : "#253064",
+      "file" : "enamel.fletch",
+      "id" : "enamel",
+      "kind" : "pack",
+      "license" : "CC0-1.0",
+      "name" : "Enamel",
+      "previews" : {
+        "arrow" : {
+          "hotspot" : [
+            5,
+            4
+          ],
+          "image" : "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnbGF6ZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSI2NSUiIHkyPSIxMDAlIj48c3RvcCBzdG9wLWNvbG9yPSIjNjU3MkI0Ii8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiMyNTMwNjQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxODFFNDciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHBhdGggZD0iTTUgNCAyMCAxNiAxMy4xIDE2LjQgMTYuNiAyMy4yIDEyLjggMjUuMSA5LjMgMTguMSA0LjcgMjNaIiBmaWxsPSIjRkZGQUVEIiBzdHJva2U9IiNGRkZBRUQiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik01IDQgMjAgMTYgMTMuMSAxNi40IDE2LjYgMjMuMiAxMi44IDI1LjEgOS4zIDE4LjEgNC43IDIzWiIgZmlsbD0idXJsKCNnbGF6ZSkiIHN0cm9rZT0iIzEyMTYyRSIgc3Ryb2tlLXdpZHRoPSIwLjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTYuNiA3LjMgMTYuMSAxNC44IDExIDE1LjFaIiBmaWxsPSIjRkZCRDc5Ii8+PHBhdGggZD0iTTYuNiA3LjMgMTMgMTMuNCAxMSAxNS4xWiIgZmlsbD0iI0ZGRTJCNSIvPjxwYXRoIGQ9Ik02LjYgNy4zIDguNyAxNS4xIDYuNCAxOC40WiIgZmlsbD0iIzg3OTZFMCIvPjxwYXRoIGQ9Ik0xMS41IDE4LjMgMTMuOSAyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZCRDc5IiBzdHJva2Utd2lkdGg9IjAuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K",
+          "size" : [
+            32,
+            32
+          ]
+        },
+        "link" : {
+          "hotspot" : [
+            10.8,
+            4
+          ],
+          "image" : "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnbGF6ZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSI2NSUiIHkyPSIxMDAlIj48c3RvcCBzdG9wLWNvbG9yPSIjNjU3MkI0Ii8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiMyNTMwNjQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxODFFNDciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHBhdGggZD0iTTEwLjkgMjZRMTAuNCAyMy44IDguMSAyMUw0LjkgMTYuNEMzLjQgMTMuOSA1LjkgMTIuMiA4LjEgMTQuNEw5IDE1LjVWNlE5IDQgMTAuOSA0VDEyLjggNlYxMi4xUTEzLjUgMTAgMTUuMiAxMC43IDE2LjUgMTEgMTYuNiAxMi42IDE3LjkgMTEuMSAxOS4zIDEyIDIwLjIgMTIuNCAyMC4zIDEzLjggMjMuNCAxMi4zIDIzLjkgMTUuNVYxOC42UTIzLjkgMjEuMiAyMSAyNC45TDIwLjkgMjZaIiBmaWxsPSIjRkZGQUVEIiBzdHJva2U9IiNGRkZBRUQiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xMC45IDI2UTEwLjQgMjMuOCA4LjEgMjFMNC45IDE2LjRDMy40IDEzLjkgNS45IDEyLjIgOC4xIDE0LjRMOSAxNS41VjZROSA0IDEwLjkgNFQxMi44IDZWMTIuMVExMy41IDEwIDE1LjIgMTAuNyAxNi41IDExIDE2LjYgMTIuNiAxNy45IDExLjEgMTkuMyAxMiAyMC4yIDEyLjQgMjAuMyAxMy44IDIzLjQgMTIuMyAyMy45IDE1LjVWMTguNlEyMy45IDIxLjIgMjEgMjQuOUwyMC45IDI2WiIgZmlsbD0idXJsKCNnbGF6ZSkiIHN0cm9rZT0iIzEyMTYyRSIgc3Ryb2tlLXdpZHRoPSIwLjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTEyLjkgMTEuOVYxNU0xNi42IDEyLjVWMTUuNU0yMC4yIDEzLjZWMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGQkQ3OSIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMTAuNiA2LjVWMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0EzQUZGMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMS4yIDIzLjUpIj4KPHBhdGggZD0iTTAgMEg5IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkJENzkiIHN0cm9rZS13aWR0aD0iMS4zNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNyIgY3k9IjAiIHI9IjEuMjUiIGZpbGw9IiNGRkJENzkiLz48Y2lyY2xlIGN4PSI3IiBjeT0iMCIgcj0iMC42MiIgZmlsbD0iIzEyMTYyRSIvPgo8L2c+Cjwvc3ZnPgo=",
+          "size" : [
+            32,
+            32
+          ]
+        },
+        "text" : {
+          "hotspot" : [
+            16,
+            16
+          ],
+          "image" : "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnbGF6ZSIgeDE9IjAlIiB5MT0iMCUiIHgyPSI2NSUiIHkyPSIxMDAlIj48c3RvcCBzdG9wLWNvbG9yPSIjNjU3MkI0Ii8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiMyNTMwNjQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxODFFNDciLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHBhdGggZD0iTTEwLjggNi4yQzEzIDUuOSAxNC43IDYuNCAxNiA3LjggMTcuMyA2LjQgMTkgNS45IDIxLjIgNi4yVjguNlExNy4zIDguMyAxNy4zIDEwLjZWMjEuNFExNy4zIDIzLjcgMjEuMiAyMy40VjI1LjhDMTkgMjYuMSAxNy4zIDI1LjYgMTYgMjQuMiAxNC43IDI1LjYgMTMgMjYuMSAxMC44IDI1LjhWMjMuNFExNC43IDIzLjcgMTQuNyAyMS40VjEwLjZRMTQuNyA4LjMgMTAuOCA4LjZaIiBmaWxsPSIjRkZGQUVEIiBzdHJva2U9IiNGRkZBRUQiIHN0cm9rZS13aWR0aD0iMi43IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xMC44IDYuMkMxMyA1LjkgMTQuNyA2LjQgMTYgNy44IDE3LjMgNi40IDE5IDUuOSAyMS4yIDYuMlY4LjZRMTcuMyA4LjMgMTcuMyAxMC42VjIxLjRRMTcuMyAyMy43IDIxLjIgMjMuNFYyNS44QzE5IDI2LjEgMTcuMyAyNS42IDE2IDI0LjIgMTQuNyAyNS42IDEzIDI2LjEgMTAuOCAyNS44VjIzLjRRMTQuNyAyMy43IDE0LjcgMjEuNFYxMC42UTE0LjcgOC4zIDEwLjggOC42WiIgZmlsbD0idXJsKCNnbGF6ZSkiIHN0cm9rZT0iIzEyMTYyRSIgc3Ryb2tlLXdpZHRoPSIwLjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE2IDguOCAxNi43IDEyLjUgMTYgMjMuMiAxNS4zIDEyLjVaIiBmaWxsPSIjRkZCRDc5Ii8+Cjwvc3ZnPgo=",
+          "size" : [
+            32,
+            32
+          ]
+        }
+      },
+      "sha256" : "e214f5a2a026c1b6678fd64ba03aa261485e9813fcebadfce3bfd14025ee172f",
+      "shadow" : {
+        "blur" : 1.75,
+        "opacity" : 0.34,
+        "y" : 1
+      },
+      "summary" : "Indigo enamel with a copper inlay. A compass needle spins while you wait."
     },
     {
       "author" : "talwat, Philipp Schaffrath",

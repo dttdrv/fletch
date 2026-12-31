@@ -6,13 +6,13 @@
   <picture><source media="(prefers-reduced-motion: no-preference)" type="image/avif" srcset="docs/film.avif"><img src="docs/film.jpg" width="838" alt="Different cursors made with Fletch"></picture>
 </p>
 
-Fletch has 207 cursor packs, and you can make your own from any picture. The cursor works in every app and stays on after you quit Fletch or restart your Mac.
+Pick a cursor for your Mac or use a different one in each app. Fletch comes with 14 packs, including Axolotl and Enamel. The gallery has 209 in all.
 
 ## Install
 
 Download [Fletch.dmg](https://github.com/dttdrv/fletch/releases/latest/download/Fletch.dmg), drag Fletch to Applications and open it.
 
-Fletch isn't notarized by Apple, so macOS will block it the first time. To allow it, go to System Settings > Privacy & Security, click Open Anyway, and open it again.
+Fletch isn't notarized by Apple, so macOS may block it the first time. To allow it, go to System Settings > Privacy & Security, click Open Anyway, and open it again.
 
 Or install it from Terminal, which skips that step. Run the same command to update.
 
@@ -20,17 +20,31 @@ Or install it from Terminal, which skips that step. Run the same command to upda
 curl -fsSL https://raw.githubusercontent.com/dttdrv/fletch/main/install.sh | sh
 ```
 
-## How to use it
+## Pick a cursor
 
-Hover over a cursor to try it and click it to use it. You can search by name or color, and 70 of the packs can be recolored.
+Hover over a pack to try its arrow. Click to use the whole set. The card at the top shows the other cursors in the pack. Hover over any of them to try it.
 
-To make a cursor from a picture, paste it or drop it on the window. A link to a picture works too. Fletch can also import Windows cursors (`.cur`, `.ani`, or a theme as a folder or ZIP) and Mousecape capes.
+- Search by name or color. Type `pink` to see which packs you can turn pink. You can recolor 72 packs.
+- Use the arrows next to Settings to sort by category or name, or put installed packs first. Fletch remembers your choice.
+- To make a cursor, drop a picture on the window or paste a picture or its link. You can also import Windows cursors (`.cur`, `.ani`, a theme folder or ZIP) and Mousecape capes.
 
-Click macOS in the list to get the normal cursor back. To uninstall Fletch, do that first, then delete the app and `~/Library/Application Support/Fletch`.
+## Use a different cursor in one app
+
+1. Open **Settings** in Fletch and click **Add App**.
+2. Pick a running app or choose **Other…** to find one on your Mac.
+3. Choose an installed pack next to the app’s name. Choose **macOS** to use the standard pointer in that app.
+
+If a pack is missing from the menu, click it in the gallery to install it, then reselect your usual pack. Click the minus next to an app to remove its rule.
+
+Closing the window quits Fletch unless you have app rules. With rules, Fletch keeps switching cursors in the background without a menu bar icon. Press ⌘Q in Fletch to use your usual cursor everywhere until you reopen it.
+
+## Go back to the Mac pointer
+
+Select **macOS** in the gallery and remove any app rules. To uninstall, also click **Use System Size** if available, quit Fletch and delete the app and `~/Library/Application Support/Fletch`.
 
 ## Good to know
 
-- macOS removes custom cursors when you log out. Fletch opens in the background when you log in, puts yours back and quits after about 30 seconds. You can turn this off in System Settings under Login Items.
+- macOS removes custom cursors when you log out. Fletch opens in the background when you log in, puts yours back and quits after about 30 seconds unless you have app rules. You can turn this off in System Settings under Login Items.
 - If you changed the pointer color in System Settings, macOS may show its own pointer instead. Reset Colors in the same place fixes that.
 - Apple has no public API for changing the system cursor, so Fletch uses a private one. A macOS update could break it.
 - Some apps and games draw their own cursor, and Fletch can't change those.

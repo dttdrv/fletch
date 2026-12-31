@@ -93,12 +93,12 @@ enum Choice: Identifiable {
 
     /// Reads the images later, away from the main thread.
     @MainActor
-    func artLoader(for role: CursorRole) -> @Sendable () -> CursorArt? {
+    func artLoader(for role: CursorRole, firstFrameOnly: Bool) -> @Sendable () -> CursorArt? {
         switch self {
         case .system:
             let art = CursorServer.systemArt(for: role)
             return { art }
-        case .installed(let pack): return { try? pack.art(for: role) }
+        case .installed(let pack): return { try? pack.art(for: role, firstFrameOnly: firstFrameOnly) }
         case .online(let item): return { item.art(for: role) }
         }
     }

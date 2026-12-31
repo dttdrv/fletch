@@ -17,9 +17,10 @@ public enum CursorServer {
             self.frameDuration = frameDuration
         }
 
-        init(_ art: CursorArt) {
-            let canvas = CGSize(width: max(art.size.width, minimumCanvas), height: max(art.size.height, minimumCanvas))
-            self.init(size: canvas, hotspot: art.hotspot, frameCount: art.frames.count, frameDuration: art.frameDuration)
+        init(_ cursor: Pack.Cursor, still: Bool) {
+            let canvas = CGSize(width: max(cursor.size[0], minimumCanvas), height: max(cursor.size[1], minimumCanvas))
+            self.init(size: canvas, hotspot: CGPoint(x: cursor.hotspot[0], y: cursor.hotspot[1]),
+                      frameCount: still ? 1 : cursor.files.count, frameDuration: still ? 0 : cursor.frameDuration ?? 0)
         }
 
         static func == (a: Shape, b: Shape) -> Bool {
@@ -37,6 +38,7 @@ public enum CursorServer {
 
     /// A pack drawn and ready to hand to macOS.
     public struct Prepared: Sendable {
+        public fileprivate(set) var byteCount = 0
         fileprivate var cursors: [(name: String, registration: Registration)] = []
     }
 
@@ -51,22 +53,19 @@ public enum CursorServer {
         return name.starts(with: "Mac17,5\0".utf8.map(CChar.init)) ? 96 : 0
     }()
 
-    /// What macOS gets for this cursor.
-    private nonisolated static func art(for role: CursorRole, of pack: Pack) throws -> CursorArt? {
-        guard let art = try pack.art(for: role) else { return nil }
-        // an arrow that moves is a decoration, a busy cursor that moves is information
-        return role == .arrow && NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? art.still : art
-    }
-
     /// Draws every cursor sharp enough for `pointerSize`. This is the slow part, so it runs off the main thread and stops when it is cancelled.
     public nonisolated static func prepare(_ pack: Pack, pointerSize: Double) async throws -> Prepared {
         let densities = [1, 2, density(pointerSize: pointerSize)]
         var prepared = Prepared()
-        for role in pack.manifest.cursors.keys {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        for (role, cursor) in pack.manifest.cursors {
             try Task.checkCancellation()
-            guard let art = try art(for: role, of: pack) else { continue }
-            let shape = Shape(art)
+            // a busy cursor that moves is information
+            let still = role == .arrow && reduceMotion
+            guard let art = try pack.art(for: role, firstFrameOnly: still) else { continue }
+            let shape = Shape(cursor, still: still)
             let registration = Registration(shape: shape, images: try densities.map { try art.strip(scale: $0, canvas: shape.size) })
+            prepared.byteCount += registration.images.reduce(0) { $0 + $1.bytesPerRow * $1.height }
             prepared.cursors += role.systemNames.map { ($0, registration) }
         }
         return prepared
@@ -96,10 +95,12 @@ public enum CursorServer {
     }
 
     /// False when macOS has put its own arrow back, or when the pack was drawn for a smaller pointer.
-    public static func isApplied(_ pack: Pack, pointerSize: Double) throws -> Bool {
-        guard let name = CursorRole.arrow.systemNames.last, let current = read(name), let art = try art(for: .arrow, of: pack) else { return false }
+    public static func isApplied(_ pack: Pack, pointerSize: Double) -> Bool {
+        guard let name = CursorRole.arrow.systemNames.last, let current = read(name),
+              let arrow = pack.manifest.cursors[.arrow] else { return false }
+        let shape = Shape(arrow, still: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
         let pixels = current.images.map(\.width).max() ?? 0
-        return current.shape == Shape(art) && Double(pixels) >= (current.shape.size.width * density(pointerSize: pointerSize)).rounded()
+        return current.shape == shape && Double(pixels) >= (current.shape.size.width * density(pointerSize: pointerSize)).rounded()
     }
 
     /// The Mac's own cursor, also while a pack is in use. Only the arrow and text cursors can be read back then.

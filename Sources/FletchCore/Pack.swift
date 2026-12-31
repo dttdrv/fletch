@@ -105,16 +105,18 @@ public struct Pack: Identifiable, Sendable {
         }
     }
 
-    public func art(for role: CursorRole) throws -> CursorArt? {
+    public func art(for role: CursorRole, firstFrameOnly: Bool = false) throws -> CursorArt? {
         guard let cursor = manifest.cursors[role] else { return nil }
         func read(_ name: String) throws -> Data { try Data(contentsOf: folder.appending(path: name)) }
         let recolor = Recolor(from: manifest.color, to: color)
+        let files = cursor.files
         return try CursorArt(
-            frames: cursor.files.map { name in
+            frames: files.prefix(firstFrameOnly ? 1 : files.count).map { name in
+                try Task.checkCancellation()
                 let data = try read(name)
                 return name.hasSuffix(".svg") ? recolor?(data) ?? data : data
             },
-            frameDuration: cursor.frameDuration ?? 0,
+            frameDuration: firstFrameOnly ? 0 : cursor.frameDuration ?? 0,
             size: CGSize(width: cursor.size[0], height: cursor.size[1]),
             hotspot: CGPoint(x: cursor.hotspot[0], y: cursor.hotspot[1]),
             shadow: manifest.shadow)

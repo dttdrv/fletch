@@ -26,6 +26,7 @@ public struct CursorArt: Sendable {
 
         context.interpolationQuality = .high
         for (index, data) in frames.enumerated() {
+            try Task.checkCancellation()
             guard let image = NSImage(data: data) else { throw FletchError("A cursor image cannot be read.") }
             let frame = CGRect(x: 0, y: height * (frames.count - 1 - index), width: width, height: height)
             let drawing = CGRect(x: 0, y: frame.maxY - (size.height * scale).rounded(),
@@ -47,9 +48,6 @@ public struct CursorArt: Sendable {
         }
         return try context.finished()
     }
-
-    /// Only the first frame.
-    var still: CursorArt { CursorArt(frames: [frames[0]], frameDuration: 0, size: size, hotspot: hotspot, shadow: shadow) }
 
     /// Single frames for showing inside the app.
     public func images(scale: CGFloat) throws -> [CGImage] {

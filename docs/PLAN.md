@@ -1,7 +1,7 @@
 # Fletch: plan
 
 **Outcome.** You install Fletch and a new cursor is on. One window shows every pack. Point at one and your pointer becomes
-that cursor. Click, and the whole Mac has it. Close the window and Fletch is gone, but the cursor stays.
+that cursor. Click, and the whole Mac has it. The cursor stays after quitting. Only app rules need Fletch running.
 
 ## What was checked (macOS 27.3, 26 Dec 2026)
 
@@ -45,7 +45,7 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 
 | Decision | Why | What would change it |
 | --- | --- | --- |
-| One window, one page. The gear only has the pointer size | Everyone wants the same thing here: another cursor | More packs than one page can hold |
+| One window, one page. The gear has pointer size and app cursors | Everyone wants the same thing here: another cursor | More packs than one page can hold |
 | One field finds and makes cursors: words, colors, pictures, links | Searching, importing and creating were three places for one wish | |
 | Something added is on the pointer at once, and Edit comes after | A form before the result was the slow part | |
 | A pack in the gallery has every cursor. `fletch-tool check` and the gallery build refuse others | A pointer that falls back to the Mac's own looks broken | |
@@ -62,10 +62,10 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 | The disk image is a normal drag to Applications window | It is what people know | Double-click to install. That still works for people who open Fletch inside the image |
 | A color belongs to a pack on this Mac, it is not a new pack | One pack stays one tile | |
 | Paws is the first pack and the one that is on after installing | It is plain to see that something changed, and the tail moves. Ink looked like the Mac's own arrow | |
-| Closing the window quits. No menu bar icon | The cursor does not need the app | Something that has to run all the time |
+| Closing quits unless an app rule exists. No menu bar icon | App rules follow changes to the frontmost app. The global cursor stays without Fletch | |
 | No plugins, since 0.2 | Trails and ripples need a running app. The code is in the tag `v0.1.0` | People asking for them |
-| Choosing a pack adds Fletch to the login items, choosing macOS removes it. A chosen size counts too | macOS drops cursors and the size at logout. Nobody wants to lose them, so there is no switch. If it is off in System Settings, Fletch says so | |
-| At login Fletch looks again for 30 seconds, then quits | macOS may still be setting up its own pointer | A check that shows it is not needed |
+| Choosing a pack adds Fletch to the login items, choosing macOS removes it. A chosen size or an app rule also keeps the login item | macOS drops cursors and the size at logout. Nobody wants to lose them, so there is no switch. If it is off in System Settings, Fletch says so | |
+| At login Fletch looks again for 30 seconds, then quits unless app rules are set | macOS may still be setting up its own pointer | A check that shows it is not needed |
 | Installing is one Terminal line | Without a paid certificate, a browser download needs a trip to System Settings | A developer certificate |
 | One click downloads and puts on | Get and then Use were two steps for one wish | |
 | One size: the Mac's own pointer size | Two sizes that multiply each other are confusing | |
@@ -88,5 +88,35 @@ that cursor. Click, and the whole Mac has it. Close the window and Fletch is gon
 
 ## Not in this version
 
-Different cursors per app, switching with dark mode, Linux theme files, automatic app updates, signing with an Apple
+Switching with dark mode, Linux theme files, automatic app updates, signing with an Apple
 developer certificate.
+
+## Fletch 0.4.0
+
+### App cursors
+
+A [request for Figma](https://x.com/thelongpixel/status/2137787091744657909) led to
+[per-app cursors](https://x.com/dttdrv/status/2137788647751750102). Settings pairs an app’s bundle ID with
+an installed pack or the standard Mac pointer. AppModel keeps the global choice separate. Switching apps uses
+[NSWorkspace notifications](https://developer.apple.com/documentation/appkit/nsworkspace/didactivateapplicationnotification).
+Removing a pack also removes its rules. Closing the window with rules releases the window and leaves Fletch running
+without a Dock or menu bar icon. Explicit Quit puts the global cursor back.
+
+### Gallery scrolling
+
+Keep the soft edges stationary. A geometry read and changing blur on every tile made dragging the gallery expensive.
+The two short strips in `SoftEdges` cover only the top and bottom. The hover effect observes the scroll phase only
+on the tile under the pointer. High resolution hover artwork needs only the first frame. The animated tile and system
+pointer still use all frames. See [SwiftUI view dependencies](https://developer.apple.com/videos/play/wwdc2023/10160/).
+
+Use one [Grid](https://developer.apple.com/documentation/swiftui/grid) per category. Measuring rows ahead of a scroll
+costs more at first display. It keeps row creation and image requests out of page animations and prevents corrections
+to the estimated position. Keyboard movement uses the same rows. Check startup and filtering again as the gallery grows.
+
+### Finding a cursor
+
+Category keeps the original order by default. Name uses Finder's natural order. Installed First separates local
+choices from downloads and keeps macOS at the top. AppModel saves the order locally and prepares it when the
+gallery or sort changes. Search always uses the original category names and ranks results by relevance.
+The [toolbar menu](https://developer.apple.com/design/human-interface-guidelines/menus) marks the current choice.
+The app picker and installed cursors in Settings use the same natural ordering. Paws remains the first launch cursor.

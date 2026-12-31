@@ -19,12 +19,27 @@ struct MainView: View {
         .overlay { if showsWelcome { Welcome(model: model) { showsWelcome = false } } }
         .navigationTitle(showsWelcome ? "" : "Fletch")
         .toolbar {
-            if !showsWelcome { ToolbarItem {
-                Button("Settings", systemImage: "gearshape") { model.showsSettings.toggle() }
-                    .symbolEffect(.rotate, value: model.showsSettings)
-                    .help("Settings")
-                    .popover(isPresented: $model.showsSettings, arrowEdge: .bottom) { SettingsView(model: model) }
-            } }
+            if !showsWelcome {
+                ToolbarItem {
+                    Menu("Sort Cursors", systemImage: "arrow.up.arrow.down") {
+                        Picker("Sort By", selection: $model.galleryOrder) {
+                            Text("Category").tag(AppModel.GalleryOrder.category)
+                            Text("Name").tag(AppModel.GalleryOrder.name)
+                            Text("Installed First").tag(AppModel.GalleryOrder.installed)
+                        }
+                        .pickerStyle(.inline)
+                    }
+                    .accessibilityLabel("Sort Cursors")
+                    .disabled(model.isSearching)
+                    .help(model.isSearching ? "Clear the search to sort all cursors" : "Sort cursors")
+                }
+                ToolbarItem {
+                    Button("Settings", systemImage: "gearshape") { model.showsSettings.toggle() }
+                        .symbolEffect(.rotate, value: model.showsSettings)
+                        .help("Settings")
+                        .popover(isPresented: $model.showsSettings, arrowEdge: .bottom) { SettingsView(model: model) }
+                }
+            }
         }
         .dropDestination(for: URL.self) { urls, _ in
             model.add(urls)

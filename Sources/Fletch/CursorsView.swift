@@ -40,29 +40,30 @@ struct CursorsView: View {
     }
 }
 
-/// Lets the list melt away at the top and under the bar. The system's own effect ends in a visible line.
-private enum SoftEdge {
-    static let top = 28.0, bottom = 96.0, bar = 76.0
+/// The two strips stay still while the gallery scrolls beneath them.
+private struct SoftEdges: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    static var mask: some View {
+    var body: some View {
         VStack(spacing: 0) {
-            fade(from: .top).frame(height: top)
-            Color.black
-            fade(from: .bottom).frame(height: bottom)
+            edge(from: .top).frame(height: 28)
+            Spacer(minLength: 0)
+            edge(from: .bottom).frame(height: 96)
         }
         .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
-    private static func fade(from edge: UnitPoint) -> LinearGradient {
-        // eased at both ends, a straight ramp shows where it starts
-        let stops = stride(from: 0.0, through: 1, by: 0.125).map { Gradient.Stop(color: .black.opacity($0 * $0 * (3 - 2 * $0)), location: $0) }
-        return LinearGradient(stops: stops, startPoint: edge, endPoint: edge == .top ? .bottom : .top)
-    }
-
-    /// Starts where a tile is half gone, so one that can still be picked stays sharp. `height` ends above the bar.
-    static func blur(at y: Double, in height: Double) -> Double {
-        let depth = max(1 - y / (1.5 * top), 1 - (height + bar - y) / bottom, 0)
-        return 8 * depth * depth
+    private func edge(from start: UnitPoint) -> some View {
+        let stops = stride(from: 0.0, through: 1, by: 0.125).map {
+            Gradient.Stop(color: .black.opacity(1 - $0 * $0 * (3 - 2 * $0)), location: $0)
+        }
+        return Rectangle()
+            .fill(.background)
+            .opacity(reduceTransparency ? 1 : 0.65)
+            .background { if !reduceTransparency { Rectangle().fill(.thinMaterial) } }
+            .mask(LinearGradient(stops: stops, startPoint: start, endPoint: start == .top ? .bottom : .top))
     }
 }
 
@@ -93,7 +94,8 @@ private struct FinderBar: View {
                     if focus == .field { (NSApp.keyWindow?.firstResponder as? NSText)?.moveToEndOfDocument(nil) }
                 }
                 .onKeyPress(.downArrow) {
-                    marked = model.shown.first?.choices.first?.id
+                    guard let first = model.shown.first?.choices.first else { return .ignored }
+                    marked = first.id
                     focus = .packs
                     return .handled
                 }
@@ -119,7 +121,7 @@ private struct FinderBar: View {
     }
 
     private func submit() {
-        if model.isLink { model.addLink() } else if let first = model.found.first?.choices.first { model.use(first) }
+        if model.isLink { model.addLink() } else { model.useFirstResult() }
         focus = .field
     }
 }
@@ -128,8 +130,8 @@ private struct Packs: View {
     let model: AppModel
     @FocusState.Binding var focus: CursorsView.Focus?
     @Binding var marked: Choice.ID?
-    @State private var position = ScrollPosition(edge: .top)
-    /// The first tiles come in one after the other. The ones made later, by scrolling, are simply there.
+    @State private var scrolling = GalleryScroll()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasArrived = false
     @Namespace private var selection
 
@@ -137,11 +139,12 @@ private struct Packs: View {
 
     var body: some View {
         let shelves = model.shown
+        let active = model.activeChoice.id
         GeometryReader { proxy in
             let columns = max(1, Int((proxy.size.width - 2 * CursorsView.margin + Self.spacing) / (Self.narrowestTile + Self.spacing)))
             ScrollViewReader { scroller in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 28) {
                         if model.hasChosenColors {
                             Notice("The pointer colors in System Settings cover these cursors.") {
                                 Link("Open Settings", destination: SystemPointer.settingsPage).help("Click Reset Colors there")
@@ -152,13 +155,21 @@ private struct Packs: View {
                                 Button("Turn On") { SMAppService.openSystemSettingsLoginItems() }
                             }
                         }
-                        if model.isSearching { Making(model: model, foundNothing: shelves.isEmpty) }
+                        if model.isSearching { Making(model: model, foundNothing: shelves.isEmpty && !model.isFindingRelated) }
                         ForEach(shelves) { shelf in
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(shelf.id.prefix(1).uppercased() + shelf.id.dropFirst()).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Self.spacing), count: columns), spacing: 18) {
-                                    ForEach(Array(shelf.choices.enumerated()), id: \.element.id) { place, choice in
-                                        tile(choice, wait: 0.03 * Double(min(place / columns * 2 + place % columns, 14)))
+                                Grid(alignment: .leading, horizontalSpacing: Self.spacing, verticalSpacing: 18) {
+                                    ForEach(shelf.rows(columns: columns), id: \.startIndex) { row in
+                                        GridRow {
+                                            ForEach(Array(row.enumerated()), id: \.element.id) { column, choice in
+                                                let step = min(2 * (row.startIndex / columns) + column, 14)
+                                                tile(choice, selected: choice.id == active, wait: 0.03 * Double(step))
+                                            }
+                                            ForEach(row.count..<columns, id: \.self) { _ in
+                                                Color.clear.gridCellUnsizedAxes(.vertical)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -169,22 +180,25 @@ private struct Packs: View {
                     .padding(.bottom, 20)
                     .animation(Motion.settle, value: model.activePackID)
                     .animation(Motion.settle, value: model.packs.map(\.id))
+                    .id(Edge.top)
                 }
-                .task(id: model.stage) {
-                    guard model.stage == .ready else { return }
-                    try? await Task.sleep(for: .seconds(1))
-                    hasArrived = true
+                .onChange(of: model.stage, initial: true) { hasArrived = model.stage == .ready }
+                .onScrollPhaseChange { _, phase in scrolling.isMoving = phase.isScrolling }
+                .onChange(of: model.query) { scroller.scrollTo(Edge.top, anchor: .top) }
+                .onChange(of: model.galleryOrder) {
+                    marked = nil
+                    scroller.scrollTo(Edge.top, anchor: .top)
                 }
-                .scrollPosition($position)
-                // the best results come first
-                .onChange(of: model.query) { position.scrollTo(edge: .top) }
-                .mask { SoftEdge.mask }
+                .onChange(of: focus) {
+                    if focus == .packs, let marked { scroller.scrollTo(marked, anchor: .center) }
+                }
+                .overlay { SoftEdges() }
                 .focusable()
                 .focused($focus, equals: .packs)
                 .focusEffectDisabled()
                 .onMoveCommand { direction in
                     let place = marked.flatMap { mark in shelves.contains { $0.choices.contains { $0.id == mark } } ? mark : nil }
-                    guard let next = shelves.neighbor(of: place ?? model.activeChoice.id, direction, columns: columns) else { return }
+                    guard let next = shelves.neighbor(of: place ?? active, direction, columns: columns) else { return }
                     marked = next
                     scroller.scrollTo(next)
                 }
@@ -204,34 +218,16 @@ private struct Packs: View {
         }
     }
 
-    private func tile(_ choice: Choice, wait: Double) -> some View {
-        Tile(choice: choice, isSelected: model.isActive(choice), isMarked: focus == .packs && marked == choice.id, isBusy: model.isBusy(choice), selection: selection) {
+    private func tile(_ choice: Choice, selected: Bool, wait: Double) -> some View {
+        Tile(choice: choice, scrolling: scrolling, isSelected: selected, isMarked: focus == .packs && marked == choice.id, isBusy: model.isBusy(choice), selection: selection) {
             marked = nil
             model.use(choice)
         }
-        .modifier(Arrival(isOpen: model.stage == .ready, wait: wait, isHere: hasArrived))
+        .opacity(hasArrived ? 1 : 0)
+        .offset(y: hasArrived || reduceMotion ? 0 : 16)
+        .animation(Motion.arrive.delay(wait), value: hasArrived)
         .transition(.scale(0.9).combined(with: .opacity))
         .contextMenu { TileActions(model: model, choice: choice) }
-        .visualEffect { tile, proxy in
-            let list = proxy.bounds(of: .scrollView(axis: .vertical)) ?? .zero
-            return tile.blur(radius: SoftEdge.blur(at: proxy.size.height / 2 - list.minY, in: list.height))
-        }
-    }
-}
-
-private struct Arrival: ViewModifier {
-    let isOpen: Bool
-    let wait: Double
-    @State var isHere: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(isHere ? 1 : 0)
-            .offset(y: isHere || reduceMotion ? 0 : 16)
-            .onChange(of: isOpen, initial: true) {
-                if isOpen, !isHere { withAnimation(Motion.arrive.delay(wait)) { isHere = true } }
-            }
     }
 }
 
@@ -268,12 +264,16 @@ private struct DrawButton: View {
     }
 }
 
+private extension Shelf {
+    func rows(columns: Int) -> [ArraySlice<Choice>] {
+        stride(from: 0, to: choices.count, by: columns).map { choices[$0..<min($0 + columns, choices.count)] }
+    }
+}
+
 private extension [Shelf] {
     /// The next tile in a direction. Up and down keep the column, also from one shelf to the next.
     func neighbor(of id: Choice.ID, _ direction: MoveCommandDirection, columns: Int) -> Choice.ID? {
-        let rows = flatMap { shelf in
-            stride(from: 0, to: shelf.choices.count, by: columns).map { shelf.choices[$0..<Swift.min($0 + columns, shelf.choices.count)].map(\.id) }
-        }
+        let rows = flatMap { $0.rows(columns: columns) }.map { $0.map(\.id) }
         guard let row = rows.firstIndex(where: { $0.contains(id) }), let column = rows[row].firstIndex(of: id) else { return first?.choices.first?.id }
         let all = rows.flatMap(\.self), place = all.firstIndex(of: id)!
         switch direction {
@@ -325,17 +325,24 @@ private struct TileActions: View {
     }
 }
 
+/// Only the tile under the pointer needs to observe the scroll phase.
+@MainActor @Observable private final class GalleryScroll {
+    var isMoving = false
+}
+
 /// Gray until it matters: the pack under the pointer and the one in use show their color.
 private struct Tile: View {
     let choice: Choice
+    let scrolling: GalleryScroll
     let isSelected: Bool
     let isMarked: Bool
     let isBusy: Bool
     let selection: Namespace.ID
     let action: () -> Void
-    @State private var isHovered = false
+    @State private var containsPointer = false
     @Environment(\.colorScheme) private var scheme
 
+    private var isHovered: Bool { containsPointer && !scrolling.isMoving }
     private var showsColor: Bool { isHovered || isSelected || isMarked }
 
     var body: some View {
@@ -366,8 +373,8 @@ private struct Tile: View {
         }
         .buttonStyle(PressStyle())
         .focusable(false)
-        .onHover { isHovered = $0 }
-        .tryCursor(choice, .arrow)
+        .onHover { containsPointer = $0 }
+        .tryCursor(isHovered ? choice : nil, .arrow)
         .accessibilityLabel(choice.name)
         .accessibilityHint(choice.summary ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])

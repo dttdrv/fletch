@@ -68,3 +68,12 @@
 - **After a gallery update, packs no longer loaded and old ones hid the new.** The window still had the old list, and a downloaded copy
   always won. A click that fails now fetches the list again, and `isOutdated` lets the new version win. After a change to the gallery
   code, run it on data from before the update, with a gallery that changes while the window is open.
+- **31 Dec 2026. A local update looked complete but the card was missing.** The 01:41 disk image and Applications
+  executable matched each other. Both differed from the 01:50 build with the full card. All said 0.3.1.
+  Compare the executable to the intended artifact, then inspect the card and the app path before calling an update installed.
+- **31 Dec 2026. Scrolling was costly even with cached art.** A moving blur on each tile cost 520 ms of process CPU
+  per three-page pass versus 320 ms with fixed edge strips in matched background builds. Check the same category
+  boundary in both directions. Search timings cannot establish scrolling performance.
+- **31 Dec 2026. A quick scroll changed position twice.** The lazy stack around lazy grids revised the offset
+  by about 195 points on a section change. Stable rows removed the second move. Compare wheel steps as well as
+  page animations. A scrolling FPS count must exclude idle redraws of the animated cursors.

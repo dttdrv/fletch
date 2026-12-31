@@ -13,11 +13,14 @@ The owner approves each release first. People get the newest release through `in
    Keep the file names. `install.sh` asks for `Fletch.zip`, the README links to `Fletch.dmg`. Write the notes and the README in
    ordinary sentences that say what changed, without slogans.
 3. Save the settings with `defaults export dev.fletch.app <file>`. Run `defaults delete dev.fletch.app galleryURL` if it is set:
-   it makes Fletch read a gallery on this Mac, so the check would miss a broken published one. End the running Fletch by its process ID.
+   it makes Fletch read a gallery on this Mac, so the check would miss a broken published one. Quit Fletch normally with native Computer Use and confirm it exited. Closing with rules keeps it running.
 4. Run the install line from `README.md`. For the first launch, delete the settings and the app before it. For an update,
    leave Fletch open.
 5. Check: the cursor is on, Fletch is under Login Items after a first launch, a pack from the gallery works, and closing
-   the window ends the process while the cursor stays. `sfltool dumpbtm` asks the person at the Mac for a password, so read
+   the window without rules ends the process while the cursor stays. For app rules, use two distinct installed packs, switch
+   between a ruled and unruled app, check the cursor registrations in both directions, remove the temporary rule and verify normal close.
+   The installed executable should match the unpacked release. Check the path and the full cursor card on screen even if
+   the version number matches. `sfltool dumpbtm` asks the person at the Mac for a password, so read
    the login item from the log: `log show --last 1m --predicate 'process == "backgroundtaskmanagementd"' | grep fletch`.
 6. Put the settings back with `defaults import`, and the login item as it was.
 

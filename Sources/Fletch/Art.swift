@@ -13,11 +13,10 @@ enum ArtCache {
         /// Moves the drawn part to the middle, because an arrow sits in a corner of its canvas.
         let centering: CGSize
 
-        init?(_ art: CursorArt, scale: Scale, density: Double) {
+        init?(_ art: CursorArt, scale: Scale) {
             var magnification = 1.0, ink = CGRect(origin: .zero, size: art.size)
             switch scale {
-            case .times(let factor):
-                magnification = factor
+            case .actual, .pointer: break
             case .longestSide(let length):
                 let outlines = (try? art.images(scale: 2))?.compactMap(\.inkBounds) ?? []
                 guard let first = outlines.first else { return nil }
@@ -27,18 +26,20 @@ enum ArtCache {
                 magnification = length / max(ink.width, ink.height, max(art.size.width, art.size.height) / 4)
             }
             centering = CGSize(width: (art.size.width / 2 - ink.midX) * magnification, height: (art.size.height / 2 - ink.midY) * magnification)
-            guard let images = try? art.images(scale: magnification * density), !images.isEmpty else { return nil }
+            // only the hover pointer is enlarged by macOS
+            let density = scale == .pointer ? 4.0 : 2.0
+            guard !Task.isCancelled, let images = try? art.images(scale: magnification * density), !images.isEmpty else { return nil }
             frames = images
             frameDuration = art.frameDuration
             size = CGSize(width: art.size.width * magnification, height: art.size.height * magnification)
             hotspot = UnitPoint(x: art.hotspot.x / art.size.width, y: art.hotspot.y / art.size.height)
         }
 
-        var firstImage: NSImage { NSImage(cgImage: frames[0], size: size) }
+        @MainActor lazy var firstImage = NSImage(cgImage: frames[0], size: size)
     }
 
     enum Scale: Hashable {
-        case times(Double)
+        case actual, pointer
         /// Makes the drawn part this long, whatever the canvas around it.
         case longestSide(Double)
     }
@@ -47,14 +48,13 @@ enum ArtCache {
         var artID: String
         var role: CursorRole
         var scale: Scale
-        var density: Double
 
-        var key: NSString { "\(artID)|\(role.rawValue)|\(scale)|\(density)" as NSString }
+        var key: NSString { "\(artID)|\(role.rawValue)|\(scale)" as NSString }
     }
 
     private static let cache = {
         let cache = NSCache<NSString, Drawing>()
-        cache.countLimit = 400
+        cache.totalCostLimit = 48 << 20
         return cache
     }()
 
@@ -62,29 +62,33 @@ enum ArtCache {
 
     static func draw(_ request: Request, of choice: Choice) async -> Drawing? {
         if let drawing = cached(request) { return drawing }
-        let drawing = await draw(request, with: choice.artLoader(for: request.role))
-        if let drawing { cache.setObject(drawing, forKey: request.key) }
+        let drawing = await draw(request, with: choice.artLoader(for: request.role, firstFrameOnly: request.scale == .pointer))
+        if let drawing, !Task.isCancelled {
+            let bytes = drawing.frames.reduce(0) { $0 + $1.bytesPerRow * $1.height }
+            cache.setObject(drawing, forKey: request.key, cost: bytes)
+        }
         return drawing
     }
 
     private nonisolated static func draw(_ request: Request, with load: @Sendable () -> CursorArt?) async -> Drawing? {
         // the color picker sends many on the way, and most are out of date before their turn comes
         guard !Task.isCancelled else { return nil }
-        return load().flatMap { Drawing($0, scale: request.scale, density: request.density) }
+        return load().flatMap { Drawing($0, scale: request.scale) }
     }
 }
 
 struct CursorImage: View {
     let choice: Choice
     let role: CursorRole
-    var scale = ArtCache.Scale.times(1)
+    var scale = ArtCache.Scale.actual
     @State private var drawing: ArtCache.Drawing?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let request = ArtCache.Request(artID: choice.artID, role: role, scale: scale, density: 2)
+        let request = ArtCache.Request(artID: choice.artID, role: role, scale: scale)
+        let cached = ArtCache.cached(request)
         Group {
-            if let drawing = ArtCache.cached(request) ?? drawing {
+            if let drawing = cached ?? drawing {
                 Group {
                     if drawing.frames.count > 1, !reduceMotion {
                         LoopingImage(drawing: drawing).frame(width: drawing.size.width, height: drawing.size.height)
@@ -97,7 +101,11 @@ struct CursorImage: View {
                 Color.clear
             }
         }
-        .task(id: request) { drawing = await ArtCache.draw(request, of: choice) ?? (Task.isCancelled ? drawing : nil) }
+        .task(id: request) {
+            if let cached { drawing = cached; return }
+            let result = await ArtCache.draw(request, of: choice)
+            if !Task.isCancelled { drawing = result }
+        }
     }
 }
 
@@ -131,22 +139,26 @@ private struct LoopingImage: NSViewRepresentable {
 }
 
 private struct TryCursor: ViewModifier {
-    let choice: Choice
+    let choice: Choice?
     let role: CursorRole
-    @State private var drawing: ArtCache.Drawing?
+    @State private var preview: (ArtCache.Request, ArtCache.Drawing)?
 
     func body(content: Content) -> some View {
-        // 4 pixels per point stays sharp when macOS enlarges the pointer
-        let request = ArtCache.Request(artID: choice.artID, role: role, scale: .times(1), density: 4)
+        let request = choice.map { ArtCache.Request(artID: $0.artID, role: role, scale: .pointer) }
+        let drawing = request.flatMap { preview?.0 == $0 ? preview?.1 : ArtCache.cached($0) }
         content
-            .pointerStyle((ArtCache.cached(request) ?? drawing).map { .image(Image(nsImage: $0.firstImage), hotSpot: $0.hotspot) })
-            .task(id: request) { drawing = await ArtCache.draw(request, of: choice) ?? (Task.isCancelled ? drawing : nil) }
+            .pointerStyle(drawing.map { .image(Image(nsImage: $0.firstImage), hotSpot: $0.hotspot) })
+            .task(id: request) {
+                guard let request, let choice else { return }
+                if let drawing { preview = (request, drawing); return }
+                guard let result = await ArtCache.draw(request, of: choice), !Task.isCancelled else { return }
+                preview = (request, result)
+            }
     }
 }
 
 extension View {
-    /// The real pointer becomes this cursor while it is over the view.
-    func tryCursor(_ choice: Choice, _ role: CursorRole) -> some View { modifier(TryCursor(choice: choice, role: role)) }
+    func tryCursor(_ choice: Choice?, _ role: CursorRole) -> some View { modifier(TryCursor(choice: choice, role: role)) }
 }
 
 private extension CGImage {
@@ -154,9 +166,10 @@ private extension CGImage {
     var inkBounds: CGRect? {
         guard let data = dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return nil }
         var left = width, right = -1, top = height, bottom = -1
+        let stride = bytesPerRow
         for y in 0..<height {
             // the shadow is fainter than this and does not count
-            for x in 0..<width where bytes[y * bytesPerRow + x * 4 + 3] > 100 {
+            for x in 0..<width where bytes[y * stride + x * 4 + 3] > 100 {
                 left = min(left, x); right = max(right, x); top = min(top, y); bottom = max(bottom, y)
             }
         }
